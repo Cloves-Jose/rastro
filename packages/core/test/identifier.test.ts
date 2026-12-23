@@ -92,6 +92,43 @@ describe("as props", () => {
             "  prop props @src/App.tsx:1",
         ));
     });
+
+    test("de um componente com nome dentro do memo", () => {
+        const source = `import { memo } from "react";
+export const Preco = memo(function Preco({ valor }: { valor: number }) {
+    return <span>{valor}</span>;
+});
+`;
+
+        expect(trace(source, "{valor}")).toBe(lines(
+            "expression {valor} @src/App.tsx:3",
+            "  prop valor @src/App.tsx:2",
+        ));
+    });
+
+    test("de uma arrow function dentro do memo", () => {
+        const source = `import { memo } from "react";
+export const Preco = memo(({ valor }: { valor: number }) => <span>{valor}</span>);
+`;
+
+        expect(trace(source, "{valor}")).toBe(lines(
+            "expression {valor} @src/App.tsx:2",
+            "  prop valor @src/App.tsx:2",
+        ));
+    });
+
+    test("de um componente com nome dentro do forwardRef", () => {
+        const source = `import { forwardRef } from "react";
+export const Campo = forwardRef(function Campo({ rotulo }: { rotulo: string }, ref) {
+    return <label>{rotulo}</label>;
+});
+`;
+
+        expect(trace(source, "{rotulo}")).toBe(lines(
+            "expression {rotulo} @src/App.tsx:3",
+            "  prop rotulo @src/App.tsx:2",
+        ));
+    });
 });
 
 describe("os parâmetros de callbacks", () => {
