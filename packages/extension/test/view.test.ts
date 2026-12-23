@@ -8,7 +8,6 @@ import { translate } from "./support/translate.js";
 const ORIGIN = "http://localhost:5173";
 
 interface Opened {
-    readonly where: "sources" | "editor";
     readonly origin: string;
     readonly location: SourceLocation;
 }
@@ -17,8 +16,7 @@ function actions(): PaneActions & { readonly opened: Opened[] } {
     const opened: Opened[] = [];
     return {
         translate,
-        openInSources: (origin, location) => opened.push({ where: "sources", origin, location }),
-        openInEditor: (origin, location) => opened.push({ where: "editor", origin, location }),
+        openInEditor: (origin, location) => opened.push({ origin, location }),
         opened,
     };
 }
@@ -26,7 +24,7 @@ function actions(): PaneActions & { readonly opened: Opened[] } {
 function rows(root: HTMLElement): string[] {
     return [...root.querySelectorAll(".row")].map((row) => {
         const depth = (row.closest("li")?.parentElement?.closest("li") ? 1 : 0);
-        const parts = [...row.children].filter((child) => !child.classList.contains("editor")).map((child) => child.textContent);
+        const parts = [...row.children].map((child) => child.textContent);
         return `${"  ".repeat(depth)}${parts.join(" | ")}`;
     });
 }
@@ -44,23 +42,15 @@ describe("a barra com um rastro", () => {
         ]);
     });
 
-    test("o arquivo abre a posição na aba Sources", () => {
+    // A aba Sources não serve: o Vite dá ao arquivo original a URL do compilado, e o DevTools abre o compilado.
+    test("o arquivo abre a posição no editor", () => {
         const pane = actions();
         const root = renderPane(traced, pane);
 
         root.querySelector<HTMLButtonElement>(".location")?.click();
 
-        expect(pane.opened).toEqual([{ where: "sources", origin: ORIGIN, location: LOCATION }]);
-    });
-
-    test("o botão ao lado abre a posição no editor", () => {
-        const pane = actions();
-        const root = renderPane(traced, pane);
-
-        root.querySelector<HTMLButtonElement>(".editor")?.click();
-
-        expect(pane.opened).toEqual([{ where: "editor", origin: ORIGIN, location: LOCATION }]);
-        expect(root.querySelector(".editor")?.getAttribute("aria-label")).toBe("Open in editor");
+        expect(pane.opened).toEqual([{ origin: ORIGIN, location: LOCATION }]);
+        expect(root.querySelector(".location")?.getAttribute("aria-label")).toBe("Open in editor");
     });
 
     test("avisa quando a posição veio de um ancestral", () => {

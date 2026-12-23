@@ -6,7 +6,7 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Added
 
-- `@rastro/extension`: Chrome DevTools extension with a **Rastro** pane in the Elements panel. It shows the trail of the selected element's value, opens each step in the Sources panel or in your editor, and is available in English and Portuguese.
+- `@rastro/extension`: Chrome DevTools extension with a **Rastro** pane in the Elements panel. It shows the trail of the selected element's value, opens each step in your editor, and is available in English and Portuguese.
 - `@rastro/unplugin/protocol`: the contract between the plugin and the extension (attribute, endpoint path and response types).
 - `@rastro/unplugin`: Vite plugin that tags each HTML element in JSX with `data-rastro-source="file:line:column"` during development and serves traces at `GET /__rastro/trace?file=&line=&column=`, answering only requests from `localhost`.
 - `@rastro/core`: `Analyzer.invalidate(file)` re-reads a file that changed on disk in the next trace.

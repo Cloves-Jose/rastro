@@ -4,7 +4,6 @@ import type { PaneState, Problem } from "./trace.js";
 
 export interface PaneActions {
     readonly translate: Translate;
-    readonly openInSources: (origin: string, location: SourceLocation) => void;
     readonly openInEditor: (origin: string, location: SourceLocation) => void;
 }
 
@@ -66,17 +65,17 @@ function renderRow(origin: OriginNode, tree: Tree): HTMLElement {
     if (origin.module !== undefined) row.append(element("span", "module", origin.module));
     if (origin.kind === "prop") row.append(element("span", "hint", translate("propHint")));
     if (origin.cut !== undefined) row.append(element("span", "cut", translate(CUT_MESSAGES[origin.cut])));
-    if (origin.location !== undefined) row.append(...renderLinks(origin.location, tree));
+    if (origin.location !== undefined) row.append(renderLink(origin.location, tree));
     return row;
 }
 
-function renderLinks(location: SourceLocation, tree: Tree): readonly HTMLElement[] {
-    const { translate, openInSources, openInEditor } = tree.actions;
-    const sources = button("location", `${location.file}:${location.line}`, translate("openInSources"));
-    sources.addEventListener("click", () => openInSources(tree.origin, location));
-    const editor = button("editor", "↗", translate("openInEditor"));
-    editor.addEventListener("click", () => openInEditor(tree.origin, location));
-    return [sources, editor];
+// Abre no editor, e não na aba Sources: o Vite dá ao arquivo original a URL do compilado, e o
+// `openResource` do DevTools abre o compilado.
+function renderLink(location: SourceLocation, tree: Tree): HTMLElement {
+    const { translate, openInEditor } = tree.actions;
+    const link = button("location", `${location.file}:${location.line}`, translate("openInEditor"));
+    link.addEventListener("click", () => openInEditor(tree.origin, location));
+    return link;
 }
 
 function button(className: string, text: string, label: string): HTMLButtonElement {

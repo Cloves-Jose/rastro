@@ -1,4 +1,3 @@
-import type { SourceLocation } from "@rastro/core";
 import { browser } from "wxt/browser";
 import type { DevtoolsHost } from "./pane.js";
 
@@ -8,7 +7,6 @@ export function createChromeHost(): DevtoolsHost {
         evaluate,
         onSelectionChanged: (listener) => browser.devtools.panels.elements.onSelectionChanged.addListener(listener),
         onNavigated: (listener) => browser.devtools.network.onNavigated.addListener(() => listener()),
-        openResource,
         fetch: (url) => fetch(url),
         translate: (key) => browser.i18n.getMessage(key),
     };
@@ -21,9 +19,4 @@ function evaluate(script: string): Promise<unknown> {
             else reject(new Error(exception.value ?? exception.description));
         });
     });
-}
-
-// O DevTools conta linha e coluna a partir de 0.
-function openResource(url: string, location: SourceLocation): void {
-    browser.devtools.panels.openResource(url, location.line - 1, location.column - 1, () => undefined);
 }
