@@ -9,6 +9,11 @@
       "@rastro/source": "./src/vite.ts",
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
+    },
+    "./protocol": {
+      "@rastro/source": "./src/protocol.ts",
+      "types": "./dist/protocol.d.ts",
+      "default": "./dist/protocol.js"
     }
   },
   "files": [

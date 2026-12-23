@@ -1,0 +1,88 @@
+:root {
+  --text: #1f1f1f;
+  --muted: #5f6368;
+  --accent: #1a73e8;
+  --kind: #8430ce;
+  --warning: #b06000;
+  --guide: #dadce0;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --text: #e3e3e3;
+  --muted: #9aa0a6;
+  --accent: #7cacf8;
+  --kind: #d7aefb;
+  --warning: #fdd663;
+  --guide: #3c4043;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 6px 8px;
+  font: 12px system-ui, sans-serif;
+  color: var(--text);
+}
+
+.status,
+.note {
+  margin: 4px 0;
+  color: var(--muted);
+}
+
+.tree {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.tree .tree {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--guide);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.kind {
+  color: var(--kind);
+}
+
+.name {
+  font: 12px ui-monospace, monospace;
+}
+
+.module,
+.hint {
+  color: var(--muted);
+}
+
+.cut {
+  color: var(--warning);
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.location {
+  margin-left: auto;
+  font: 11px ui-monospace, monospace;
+}
+
+button:hover,
+button:focus-visible {
+  text-decoration: underline;
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@rastro/extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DevTools extension for Rastro: a pane in the Elements panel with the trail of the selected element's value.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@rastro/core": "0.1.0",
+    "@rastro/unplugin": "0.1.0",
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.5",
+    "wxt": "^0.21.5"
+  },
+  "license": "MIT"
+}

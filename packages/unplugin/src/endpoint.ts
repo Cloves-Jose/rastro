@@ -1,15 +1,13 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SourceLocation, TraceResult } from "@rastro/core";
 import { relativeToRoot } from "./paths.js";
-import { TRACE_PATH } from "./protocol.js";
+import { isLocalHostname, positiveInteger, TRACE_PATH, type InvalidReason, type TraceResponse } from "./protocol.js";
 
 /** Quem faz o rastro: o endpoint não sabe como nem quando o analisador é criado. */
 export interface Tracer {
     readonly root: () => string;
     readonly trace: (position: SourceLocation) => TraceResult;
 }
-
-export type InvalidReason = "missing-file" | "invalid-line" | "invalid-column" | "file-outside-root";
 
 export type TraceQuery =
     | { readonly kind: "position"; readonly position: SourceLocation }
@@ -28,7 +26,6 @@ const STATUS_BAD_REQUEST = 400;
 const STATUS_FORBIDDEN = 403;
 
 const LOOPBACK_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
-const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export function createTraceMiddleware(tracer: Tracer): Middleware {
     return (request, response, next) => {
@@ -40,7 +37,7 @@ export function createTraceMiddleware(tracer: Tracer): Middleware {
 
 interface Answer {
     readonly status: number;
-    readonly body: unknown;
+    readonly body: TraceResponse;
 }
 
 function answer(request: IncomingMessage, url: URL, tracer: Tracer): Answer {
@@ -56,7 +53,7 @@ function answer(request: IncomingMessage, url: URL, tracer: Tracer): Answer {
  * conferido: sem isso, uma página de fora poderia ler a resposta com DNS rebinding.
  */
 export function isLocalRequest(peer: Peer): boolean {
-    return LOOPBACK_ADDRESSES.has(peer.remoteAddress ?? "") && LOCAL_HOSTNAMES.has(hostnameOf(peer.host));
+    return LOOPBACK_ADDRESSES.has(peer.remoteAddress ?? "") && isLocalHostname(hostnameOf(peer.host));
 }
 
 function hostnameOf(host: string | undefined): string {
@@ -78,10 +75,6 @@ export function parseTraceQuery(params: URLSearchParams, root: string): TraceQue
 
 function invalid(reason: InvalidReason): TraceQuery {
     return { kind: "invalid-request", reason };
-}
-
-function positiveInteger(text: string | null): number | undefined {
-    return text !== null && /^[1-9]\d*$/.test(text) ? Number(text) : undefined;
 }
 
 function sendJson(response: ServerResponse, answer: Answer): void {
