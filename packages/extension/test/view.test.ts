@@ -53,6 +53,13 @@ describe("a barra com um rastro", () => {
         expect(root.querySelector(".location")?.getAttribute("aria-label")).toBe("Open in editor");
     });
 
+    test("uma prop que veio com o rastro do pai não precisa do aviso", () => {
+        const prop = { kind: "prop", name: "total", children: [{ kind: "variable", name: "subtotal", children: [] }] } as const;
+        const root = renderPane({ ...traced, origins: [prop] }, actions());
+
+        expect(rows(root)).toEqual(["prop | total", "  variable | subtotal"]);
+    });
+
     test("avisa quando a posição veio de um ancestral", () => {
         const root = renderPane({ ...traced, ancestor: true }, actions());
 

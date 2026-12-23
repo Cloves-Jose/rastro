@@ -20,7 +20,7 @@ describe("o elemento selecionado", () => {
     const find = (selector: string): Element => document.querySelector(selector) as Element;
 
     test("dá a posição que o plugin marcou nele e a origem da página", () => {
-        expect(select(find("p"))).toEqual({ origin: location.origin, source: "src/App.tsx:2:5", ancestor: false });
+        expect(select(find("p"))).toEqual({ origin: location.origin, source: "src/App.tsx:2:5", ancestor: false, usages: [] });
     });
 
     test("um nó de texto vale pelo elemento pai", () => {
@@ -37,9 +37,30 @@ describe("o elemento selecionado", () => {
         expect(select(null)).toMatchObject({ source: null });
     });
 
+    test("sem o React, ou sem o runtime do Rastro, não há componentes acima", () => {
+        expect(select(find("p"))).toMatchObject({ usages: [] });
+    });
+
+    test("uma página que quebra a leitura da árvore do React ainda dá a posição", () => {
+        const element = find("p");
+        Object.defineProperty(element, "__reactFiber$quebrado", { enumerable: true, get: () => { throw new Error("quebrado"); } });
+        Object.assign(globalThis, { __RASTRO_USAGES__: new WeakMap() });
+
+        expect(select(element)).toMatchObject({ source: "src/App.tsx:2:5", usages: [] });
+        Object.assign(globalThis, { __RASTRO_USAGES__: undefined });
+    });
+
+    test("as posições dos componentes acima são conferidas, e a lista para na primeira que não serve", () => {
+        const valid = { file: "D:/app/src/App.tsx", line: 1, column: 1 };
+        const read = (usages: unknown) => readSelection({ origin: "http://localhost", source: null, ancestor: false, usages })?.usages;
+
+        expect(read([valid, { file: "x", line: "1", column: 1 }, valid])).toEqual([valid]);
+        expect(read("nada")).toEqual([]);
+    });
+
     test("o resultado é conferido antes de ser usado", () => {
-        expect(readSelection(select(find("p")))).toEqual({ origin: location.origin, source: "src/App.tsx:2:5", ancestor: false });
-        expect(readSelection({ origin: 1, source: null, ancestor: false })).toBeUndefined();
+        expect(readSelection(select(find("p")))).toEqual({ origin: location.origin, source: "src/App.tsx:2:5", ancestor: false, usages: [] });
+        expect(readSelection({ origin: 1, source: null, ancestor: false, usages: [] })).toBeUndefined();
         expect(readSelection("texto")).toBeUndefined();
     });
 });

@@ -63,7 +63,7 @@ function renderRow(origin: OriginNode, tree: Tree): HTMLElement {
     const row = element("div", "row");
     row.append(element("span", "kind", translate(KIND_MESSAGES[origin.kind])), element("code", "name", origin.name));
     if (origin.module !== undefined) row.append(element("span", "module", origin.module));
-    if (origin.kind === "prop") row.append(element("span", "hint", translate("propHint")));
+    if (origin.kind === "prop" && origin.children.length === 0) row.append(element("span", "hint", translate("propHint")));
     if (origin.cut !== undefined) row.append(element("span", "cut", translate(CUT_MESSAGES[origin.cut])));
     if (origin.location !== undefined) row.append(renderLink(origin.location, tree));
     return row;

@@ -32,3 +32,8 @@ function parse(text: string): unknown {
 export function traceUrl(file: string, line: number, column: number): string {
     return `/__rastro/trace?${new URLSearchParams({ file, line: String(line), column: String(column) }).toString()}`;
 }
+
+/** O mesmo pedido, pelo valor que o elemento na posição passa a uma prop. */
+export function withProp(url: string, prop: string): string {
+    return `${url}&prop=${encodeURIComponent(prop)}`;
+}

@@ -6,12 +6,21 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Added
 
+- Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before. Known issue: right after you save a file, until the change reaches the browser, the parent's position can point to the wrong column on lines that also have an HTML element before the component.
+- `@rastro/unplugin`: in development, the app's `react/jsx-dev-runtime` goes through a small Rastro runtime that records where each component element was created. It is hidden from stack traces in DevTools and is not part of production builds.
+- `@rastro/unplugin`: `GET /__rastro/trace` accepts `prop=` to trace the value that the element at that position passes to a prop.
+- `@rastro/core`: `Analyzer.traceProp(usage, prop)` traces the value a JSX element passes to a prop: the attribute, the spreads that may override it, or `children`.
+
 - `examples/react`: a small React store to try Rastro. Every part of the screen shows a different kind of trail, and its tests run the plugin end to end on it.
 - `@rastro/extension`: Chrome DevTools extension with a **Rastro** pane in the Elements panel. It shows the trail of the selected element's value, opens each step in your editor, and is available in English and Portuguese.
 - `@rastro/unplugin/protocol`: the contract between the plugin and the extension (attribute, endpoint path and response types).
 - `@rastro/unplugin`: Vite plugin that tags each HTML element in JSX with `data-rastro-source="file:line:column"` during development and serves traces at `GET /__rastro/trace?file=&line=&column=`, answering only requests from `localhost`.
 - `@rastro/core`: `Analyzer.invalidate(file)` re-reads a file that changed on disk in the next trace.
 - `@rastro/core`: static analysis from a JSX position to the chain of functions that produce the value, covering variables, imports, project functions and their dependencies, `useState`, `useMemo`, props and `map` callbacks.
+
+### Changed
+
+- `@rastro/core`: a prop is named the way the parent passes it: `props.price` and `{ price: p }` now show `prop price` instead of `props` and `p`.
 
 ### Fixed
 

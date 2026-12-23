@@ -5,8 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, createServer, type InlineConfig, type Rolldown, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
+import { JSX_DEV_RUNTIME, JSX_SOURCE_MODULE } from "../src/jsx-source.js";
+import { USAGES_GLOBAL } from "../src/protocol.js";
 import rastro from "../src/vite.js";
-import { get, traceUrl } from "./support/http.js";
+import { get, traceUrl, withProp } from "./support/http.js";
 
 const FIXTURE = fileURLToPath(new URL("./fixtures/app", import.meta.url));
 
@@ -58,6 +60,50 @@ describe("no dev server do Vite", () => {
         await vi.waitFor(async () => {
             expect(render((await get(http(), traceUrl("src/Preco.tsx", 4, 12))).body)).toContain(`"name":"arredondar()"`);
         });
+    });
+});
+
+describe("o JSX de desenvolvimento do React no dev server", () => {
+    const root = copyFixture();
+    let server: ViteDevServer;
+
+    beforeAll(async () => {
+        // O runtime automático, o do plugin do React: o JSX vira chamadas ao `jsxDEV`, com a posição de cada elemento.
+        const automatic = { ...config(root), oxc: { jsx: { runtime: "automatic", development: true } } } as const;
+        server = await createServer({ ...automatic, server: { host: "127.0.0.1", port: 0, ws: false } });
+        await server.listen();
+    });
+    afterAll(() => server.close());
+
+    const container = () => server.environments.client.pluginContainer;
+
+    test("a posição que o compilador passa ao React leva à prop no código original", async () => {
+        const compiled = (await server.transformRequest("/src/Vitrine.tsx"))?.code ?? "";
+        const [, line = "", column = ""] = /jsxDEV\(Etiqueta, [\s\S]*?lineNumber: (\d+),\s*columnNumber: (\d+)/.exec(compiled) ?? [];
+
+        const reply = await get(server.httpServer as Server, withProp(traceUrl("src/Vitrine.tsx", Number(line), Number(column)), "texto"));
+
+        expect(reply.body).toMatchObject({ kind: "traced", origins: [{ kind: "expression", name: `"Oferta"`, location: { line: 2, column: 57 } }] });
+    });
+
+    test("o código do app recebe o runtime do Rastro no lugar do runtime do React", async () => {
+        const resolved = await container().resolveId(JSX_DEV_RUNTIME, path.join(root, "src", "Preco.tsx"));
+
+        expect(resolved?.id).toBe(JSX_SOURCE_MODULE);
+    });
+
+    test("o runtime do Rastro importa o do React, e não a si mesmo", async () => {
+        const resolved = await container().resolveId(JSX_DEV_RUNTIME, JSX_SOURCE_MODULE);
+
+        expect(resolved?.id).not.toBe(JSX_SOURCE_MODULE);
+    });
+
+    test("o runtime do Rastro guarda, pelas props de cada componente, a posição em que o pai o criou", async () => {
+        const loaded = await container().load(JSX_SOURCE_MODULE);
+        const code = typeof loaded === "object" && loaded !== null ? loaded.code : loaded;
+
+        expect(code).toContain(`import * as runtime from "${JSX_DEV_RUNTIME}"`);
+        expect(code).toContain(USAGES_GLOBAL);
     });
 });
 

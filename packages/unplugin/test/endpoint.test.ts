@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:http";
 import type { SourceLocation } from "@rastro/core";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createTraceMiddleware, isLocalRequest, parseTraceQuery } from "../src/endpoint.js";
-import { get, traceUrl } from "./support/http.js";
+import { get, traceUrl, withProp } from "./support/http.js";
 
 const ROOT = "/projeto";
 
@@ -30,6 +30,18 @@ describe("o pedido de rastro", () => {
         expect(query({ file: "a.tsx", line: "0", column: "1" })).toEqual({ kind: "invalid-request", reason: "invalid-line" });
         expect(query({ file: "a.tsx", line: "1.5", column: "1" })).toEqual({ kind: "invalid-request", reason: "invalid-line" });
         expect(query({ file: "a.tsx", line: "1", column: "x" })).toEqual({ kind: "invalid-request", reason: "invalid-column" });
+    });
+
+    test("com uma prop, pede o valor que o elemento nessa posição passa a ela", () => {
+        expect(query({ file: "src/App.tsx", line: "12", column: "5", prop: "valor" })).toEqual({
+            kind: "position",
+            position: { file: "src/App.tsx", line: 12, column: 5 },
+            prop: "valor",
+        });
+    });
+
+    test("uma prop sem nome é inválida", () => {
+        expect(query({ file: "src/App.tsx", line: "1", column: "1", prop: "" })).toEqual({ kind: "invalid-request", reason: "missing-prop" });
     });
 
     test("um arquivo fora da raiz é recusado", () => {
@@ -62,6 +74,7 @@ describe("o endpoint num servidor", () => {
             received.push(position);
             return { kind: "no-expression", position } as const;
         },
+        traceProp: (usage: SourceLocation, prop: string) => ({ kind: "file-not-found", file: `${usage.file}#${prop}` }) as const,
     };
     const middleware = createTraceMiddleware(tracer);
     const server: Server = createServer((request, response) => middleware(request, response, () => response.end("próximo")));
@@ -73,6 +86,12 @@ describe("o endpoint num servidor", () => {
         const reply = await get(server, traceUrl("src/App.tsx", 3, 7));
 
         expect(reply).toEqual({ status: 200, body: { kind: "no-expression", position: { file: "src/App.tsx", line: 3, column: 7 } } });
+    });
+
+    test("com uma prop, responde com o rastro do valor que o pai passa", async () => {
+        const reply = await get(server, withProp(traceUrl("src/App.tsx", 3, 7), "valor"));
+
+        expect(reply).toEqual({ status: 200, body: { kind: "file-not-found", file: "src/App.tsx#valor" } });
     });
 
     test("responde 400 a um pedido inválido, sem chamar o rastro", async () => {

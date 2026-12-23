@@ -1,17 +1,23 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { SourceLocation, TraceResult } from "@rastro/core";
 import { relativeToRoot } from "./paths.js";
-import { isLocalHostname, positiveInteger, TRACE_PATH, type InvalidReason, type TraceResponse } from "./protocol.js";
+import { isLocalHostname, positiveInteger, PROP_PARAM, TRACE_PATH, type InvalidReason, type TraceResponse } from "./protocol.js";
 
 /** Quem faz o rastro: o endpoint não sabe como nem quando o analisador é criado. */
 export interface Tracer {
     readonly root: () => string;
     readonly trace: (position: SourceLocation) => TraceResult;
+    readonly traceProp: (usage: SourceLocation, prop: string) => TraceResult;
 }
 
-export type TraceQuery =
-    | { readonly kind: "position"; readonly position: SourceLocation }
-    | { readonly kind: "invalid-request"; readonly reason: InvalidReason };
+/** Um pedido bem formado: a posição e, quando o pedido é pelo valor que o elemento passa a uma prop, o nome dela. */
+export interface PositionQuery {
+    readonly kind: "position";
+    readonly position: SourceLocation;
+    readonly prop?: string;
+}
+
+export type TraceQuery = PositionQuery | { readonly kind: "invalid-request"; readonly reason: InvalidReason };
 
 /** Quem fez o pedido: o endereço do outro lado da conexão e o cabeçalho `Host`. */
 export interface Peer {
@@ -45,7 +51,12 @@ function answer(request: IncomingMessage, url: URL, tracer: Tracer): Answer {
     if (!isLocalRequest(peer)) return { status: STATUS_FORBIDDEN, body: { kind: "forbidden" } };
     const query = parseTraceQuery(url.searchParams, tracer.root());
     if (query.kind === "invalid-request") return { status: STATUS_BAD_REQUEST, body: query };
-    return { status: STATUS_OK, body: tracer.trace(query.position) };
+    return { status: STATUS_OK, body: traceOf(tracer, query) };
+}
+
+function traceOf(tracer: Tracer, query: PositionQuery): TraceResult {
+    if (query.prop === undefined) return tracer.trace(query.position);
+    return tracer.traceProp(query.position, query.prop);
 }
 
 /**
@@ -70,7 +81,10 @@ export function parseTraceQuery(params: URLSearchParams, root: string): TraceQue
     if (column === undefined) return invalid("invalid-column");
     const relative = relativeToRoot(root, file);
     if (relative === undefined) return invalid("file-outside-root");
-    return { kind: "position", position: { file: relative, line, column } };
+    const prop = params.get(PROP_PARAM);
+    if (prop === "") return invalid("missing-prop");
+    const position = { file: relative, line, column };
+    return prop === null ? { kind: "position", position } : { kind: "position", position, prop };
 }
 
 function invalid(reason: InvalidReason): TraceQuery {

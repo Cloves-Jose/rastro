@@ -3,6 +3,7 @@ import { expandOrigin, leafOrigin, type TraceContext } from "./context.js";
 import { resolveDeclaration } from "./declaration.js";
 import { functionOriginOf, isFunctionDeclaration } from "./function-origin.js";
 import type { OriginNode } from "./origin.js";
+import { isComponentParameter, propOrigin } from "./props.js";
 import { isStateHook } from "./react-hooks.js";
 
 type DeclarationTracer = (declaration: Node, context: TraceContext) => readonly OriginNode[];
@@ -80,9 +81,8 @@ function traceParameter(parameter: Node, context: TraceContext): readonly Origin
  * - Qualquer outro: um valor local que a análise estática não consegue seguir.
  */
 function parameterOrigins(declaration: Node, parameter: Node, context: TraceContext): readonly OriginNode[] {
-    const owner = parameter.getParentOrThrow();
-    if (owner === context.component) return [leafOrigin({ kind: "prop", name: nameOf(declaration), node: declaration }, context)];
-    const receiver = callbackReceiver(owner);
+    if (isComponentParameter(parameter, context)) return [propOrigin(declaration, context)];
+    const receiver = callbackReceiver(parameter.getParentOrThrow());
     if (receiver === undefined) return [];
     return [valueOrigin(declaration, receiver, context)];
 }

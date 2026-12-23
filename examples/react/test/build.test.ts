@@ -1,4 +1,4 @@
-import { SOURCE_ATTRIBUTE } from "@rastro/unplugin/protocol";
+import { SOURCE_ATTRIBUTE, USAGES_GLOBAL } from "@rastro/unplugin/protocol";
 import { build, type Rolldown } from "vite";
 import { describe, expect, test } from "vitest";
 import config from "../vite.config.js";
@@ -11,6 +11,12 @@ describe("o build de produção da loja", () => {
         const code = chunksOf(output).map((chunk) => chunk.code).join("\n");
         expect(code).toContain("Rastro Store");
         expect(code).not.toContain(SOURCE_ATTRIBUTE);
+    });
+
+    test("não leva o runtime do JSX do Rastro", async () => {
+        const output = await build({ ...config, root: ROOT, configFile: false, logLevel: "silent", build: { write: false } });
+
+        expect(chunksOf(output).map((chunk) => chunk.code).join("\n")).not.toContain(USAGES_GLOBAL);
     });
 });
 

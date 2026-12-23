@@ -19,6 +19,17 @@ export function traceAtPosition(files: InMemoryFiles, position: SourceLocation):
     return createAnalyzerFromFiles({ ...PACKAGES, ...files }).trace(position);
 }
 
+/** Um elemento no código, achado por um trecho, como se o React tivesse dado a posição em que o pai o criou. */
+export interface Usage {
+    readonly file: string;
+    readonly snippet: string;
+}
+
+/** O rastro do valor que o elemento passa a uma prop. */
+export function tracePropAt(files: InMemoryFiles, usage: Usage, prop: string): TraceResult {
+    return createAnalyzerFromFiles({ ...PACKAGES, ...files }).traceProp(positionOf(files, usage.file, usage.snippet), prop);
+}
+
 /** O rastro em texto, um nó por linha, para comparar com o esperado de forma legível. */
 export function render(result: TraceResult): string {
     if (result.kind !== "traced") return result.kind;

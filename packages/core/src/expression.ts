@@ -1,9 +1,10 @@
-import { Node, SyntaxKind, type CallExpression, type Identifier } from "ts-morph";
+import { Node, SyntaxKind, type CallExpression, type Identifier, type PropertyAccessExpression } from "ts-morph";
 import { traceCall } from "./call.js";
 import type { TraceContext } from "./context.js";
 import { dedupe } from "./dedupe.js";
 import { traceIdentifier } from "./identifier.js";
 import type { OriginNode } from "./origin.js";
+import { propOfAccess } from "./props.js";
 
 type Tracer = (node: Node, context: TraceContext) => readonly OriginNode[];
 
@@ -20,7 +21,7 @@ const none: Tracer = () => [];
 const tracers: Partial<Record<SyntaxKind, Tracer>> = {
     [SyntaxKind.Identifier]: (node, context) => traceIdentifier(node as Identifier, context),
     [SyntaxKind.CallExpression]: (node, context) => traceCall(node as CallExpression, context),
-    [SyntaxKind.PropertyAccessExpression]: (node, context) => traceFirstChild(node, context),
+    [SyntaxKind.PropertyAccessExpression]: (node, context) => tracePropertyAccess(node as PropertyAccessExpression, context),
     [SyntaxKind.JsxOpeningElement]: (node, context) => traceAttributes(node, context),
     [SyntaxKind.JsxSelfClosingElement]: (node, context) => traceAttributes(node, context),
     [SyntaxKind.JsxClosingElement]: none,
@@ -42,6 +43,13 @@ function traceFirstChild(node: Node, context: TraceContext): readonly OriginNode
     const [first] = node.forEachChildAsArray();
     if (first === undefined) return [];
     return traceExpression(first, context);
+}
+
+/** `pedido.total` vem de `pedido`; `props.valor`, com `props` inteiro, é a prop `valor`. */
+function tracePropertyAccess(access: PropertyAccessExpression, context: TraceContext): readonly OriginNode[] {
+    const prop = propOfAccess(access, context);
+    if (prop === undefined) return traceFirstChild(access, context);
+    return [prop];
 }
 
 function traceAttributes(node: Node, context: TraceContext): readonly OriginNode[] {
