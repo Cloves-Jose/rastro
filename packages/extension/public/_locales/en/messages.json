@@ -1,0 +1,102 @@
+{
+  "extensionName": {
+    "message": "Rastro",
+    "description": "Extension name"
+  },
+  "extensionDescription": {
+    "message": "See where the value on the screen comes from: the function that produces it, its file and the functions it uses.",
+    "description": "Extension description in the store and in chrome://extensions"
+  },
+  "paneTitle": {
+    "message": "Rastro",
+    "description": "Title of the pane in the Elements panel"
+  },
+  "loading": {
+    "message": "Tracing…",
+    "description": "While the dev server traces the value"
+  },
+  "noSource": {
+    "message": "Select an element rendered from your project's JSX.",
+    "description": "The selected element has no source position"
+  },
+  "notLocal": {
+    "message": "Rastro only works with a dev server on localhost.",
+    "description": "The inspected page is not served from localhost"
+  },
+  "unreachable": {
+    "message": "The dev server did not answer. Is the Rastro plugin installed?",
+    "description": "The trace request failed"
+  },
+  "forbidden": {
+    "message": "The dev server refused the request. Open the app at localhost.",
+    "description": "The endpoint answered 403"
+  },
+  "invalidRequest": {
+    "message": "The dev server did not understand the request.",
+    "description": "The endpoint answered 400"
+  },
+  "fileNotFound": {
+    "message": "The file of this element no longer exists.",
+    "description": "The trace result was file-not-found"
+  },
+  "positionOutsideFile": {
+    "message": "The file changed since this element was rendered. Reload the page.",
+    "description": "The trace result was position-outside-file"
+  },
+  "noExpression": {
+    "message": "This element shows no value from the code.",
+    "description": "The trace result was no-expression"
+  },
+  "ancestor": {
+    "message": "This element has no position of its own; showing the nearest one from your code.",
+    "description": "The position came from an ancestor element"
+  },
+  "kindExpression": {
+    "message": "expression",
+    "description": "Origin kind: the JSX expression"
+  },
+  "kindVariable": {
+    "message": "variable",
+    "description": "Origin kind"
+  },
+  "kindFunction": {
+    "message": "function",
+    "description": "Origin kind"
+  },
+  "kindState": {
+    "message": "state",
+    "description": "Origin kind: React state"
+  },
+  "kindProp": {
+    "message": "prop",
+    "description": "Origin kind: component prop"
+  },
+  "kindExternal": {
+    "message": "package",
+    "description": "Origin kind: value from node_modules"
+  },
+  "kindUnresolved": {
+    "message": "unresolved",
+    "description": "Origin kind: a call the analysis could not resolve"
+  },
+  "cutCycle": {
+    "message": "recursion",
+    "description": "The node was cut because the function repeats"
+  },
+  "cutDepth": {
+    "message": "too deep",
+    "description": "The node was cut at the depth limit"
+  },
+  "propHint": {
+    "message": "set by the parent component",
+    "description": "Next to a prop: its origin is in the parent"
+  },
+  "openInSources": {
+    "message": "Open in Sources",
+    "description": "Tooltip of the file link"
+  },
+  "openInEditor": {
+    "message": "Open in editor",
+    "description": "Button that opens the file in the code editor"
+  }
+}

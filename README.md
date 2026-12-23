@@ -17,9 +17,9 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX), and the Vite plugin serves its traces from the dev server; the DevTools extension is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), and the Vite plugin serves its traces from the dev server, and the DevTools extension shows them in the Elements panel. A React example app is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
 
-## How it will work
+## How it works
 
 1. A build plugin (Vite first, then webpack and others through unplugin) tags each JSX element with its source position, in development only.
 2. A DevTools extension adds a **Rastro** pane to the Elements panel. When you select an element, it asks the dev server for the trail.
@@ -31,6 +31,7 @@ R$ 1.250,00
 |---|---|
 | `@rastro/core` | Static data-flow analysis: from a JSX position to the origin tree |
 | `@rastro/unplugin` | Build plugin: tags JSX with source positions and serves traces from the dev server |
+| `@rastro/extension` | Chrome DevTools extension: the **Rastro** pane in the Elements panel |
 
 ## Using the Vite plugin
 
@@ -52,6 +53,17 @@ curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
 The endpoint only answers requests from `localhost`, and production builds carry neither the attribute nor the endpoint. If your app's `tsconfig` is not `tsconfig.app.json` or `tsconfig.json`, pass it with `rastro({ tsconfig: "tsconfig.web.json" })`.
+
+## Loading the DevTools extension
+
+The extension is not in the Chrome Web Store yet. To try it from this repository:
+
+1. Build it: `npm run build --workspace @rastro/extension`.
+2. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**.
+3. Pick the `packages/extension/.output/chrome-mv3` folder.
+4. Start your Vite app with the plugin, open it at `localhost`, open DevTools and select an element in the Elements panel. The **Rastro** pane is next to Styles and Computed.
+
+Click a file to open that step in the Sources panel, or the ↗ button to open it in your editor.
 
 ## Development
 

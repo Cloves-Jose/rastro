@@ -17,9 +17,9 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), e o plugin do Vite serve o rastro a partir do dev server; a extensão do DevTools é o próximo passo. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), e o plugin do Vite serve o rastro a partir do dev server, e a extensão do DevTools o mostra na aba Elements. O app de exemplo em React é o próximo passo. Veja o [roteiro](docs/roteiro.md).
 
-## Como vai funcionar
+## Como funciona
 
 1. Um plugin de build (primeiro o Vite, depois webpack e outros, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
 2. Uma extensão do DevTools adiciona uma barra **Rastro** na aba Elements. Ao selecionar um elemento, ela pede o rastro ao dev server.
@@ -31,6 +31,7 @@ R$ 1.250,00
 |---|---|
 | `@rastro/core` | Análise estática do fluxo de dados: de uma posição no JSX até a árvore de origem |
 | `@rastro/unplugin` | Plugin de build: marca o JSX com a posição no código e serve o rastro no dev server |
+| `@rastro/extension` | Extensão do Chrome DevTools: a barra **Rastro** na aba Elements |
 
 ## Usando o plugin do Vite
 
@@ -52,6 +53,17 @@ curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
 O endpoint só responde a pedidos de `localhost`, e o build de produção não leva nem o atributo nem o endpoint. Se o `tsconfig` do app não for `tsconfig.app.json` nem `tsconfig.json`, informe com `rastro({ tsconfig: "tsconfig.web.json" })`.
+
+## Carregando a extensão do DevTools
+
+A extensão ainda não está na Chrome Web Store. Para usar a partir deste repositório:
+
+1. Gere a extensão: `npm run build --workspace @rastro/extension`.
+2. Abra `chrome://extensions`, ligue o **Modo do desenvolvedor** e clique em **Carregar sem compactação**.
+3. Escolha a pasta `packages/extension/.output/chrome-mv3`.
+4. Rode o seu app Vite com o plugin, abra-o em `localhost`, abra o DevTools e selecione um elemento na aba Elements. A barra **Rastro** fica ao lado de Styles e Computed.
+
+Clique num arquivo para abrir aquele passo na aba Sources, ou no botão ↗ para abri-lo no editor.
 
 ## Desenvolvimento
 

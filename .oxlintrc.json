@@ -9,7 +9,9 @@
   },
   "ignorePatterns": [
     "**/dist/**",
-    "packages/*/test/fixtures/**"
+    "packages/*/test/fixtures/**",
+    "**/.wxt/**",
+    "**/.output/**"
   ],
   "rules": {
     "no-unused-vars": [

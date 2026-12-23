@@ -39,8 +39,9 @@ Ambiente: Windows, Node.js 22.18+, TypeScript estrito (`noUncheckedIndexedAccess
 |---|---|
 | `packages/core` | `@rastro/core`: a análise estática, de uma expressão do JSX até as funções que produzem o valor |
 | `packages/unplugin` | `@rastro/unplugin`: marca o JSX com a posição no código e serve o rastro no dev server |
+| `packages/extension` | `@rastro/extension`: a barra Rastro na aba Elements do DevTools (WXT) |
 
-Os próximos pacotes (adapters de runtime e a extensão) estão no [roteiro](docs/roteiro.md), cada um com a sua etapa.
+Os próximos pacotes (adapters de runtime) estão no [roteiro](docs/roteiro.md), cada um com a sua etapa.
 
 - O formato de saída (`OriginNode`, em `packages/core/src/origin.ts`) é o contrato entre o núcleo, os adapters e a extensão. Mudá-lo é uma decisão: registre em `docs/decisoes/formato.md`.
 - O núcleo não depende de navegador nem de framework de UI. O que é de um framework (como os hooks do React) fica num módulo com o nome dele.

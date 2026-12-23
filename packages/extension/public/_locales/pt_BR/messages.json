@@ -1,0 +1,77 @@
+{
+  "extensionName": {
+    "message": "Rastro"
+  },
+  "extensionDescription": {
+    "message": "Veja de onde vem o valor na tela: a função que o produz, o arquivo e as funções que ela consome."
+  },
+  "paneTitle": {
+    "message": "Rastro"
+  },
+  "loading": {
+    "message": "Rastreando…"
+  },
+  "noSource": {
+    "message": "Selecione um elemento renderizado pelo JSX do seu projeto."
+  },
+  "notLocal": {
+    "message": "O Rastro só funciona com um dev server em localhost."
+  },
+  "unreachable": {
+    "message": "O dev server não respondeu. O plugin do Rastro está instalado?"
+  },
+  "forbidden": {
+    "message": "O dev server recusou o pedido. Abra o app em localhost."
+  },
+  "invalidRequest": {
+    "message": "O dev server não entendeu o pedido."
+  },
+  "fileNotFound": {
+    "message": "O arquivo deste elemento não existe mais."
+  },
+  "positionOutsideFile": {
+    "message": "O arquivo mudou desde que este elemento foi renderizado. Recarregue a página."
+  },
+  "noExpression": {
+    "message": "Este elemento não mostra nenhum valor do código."
+  },
+  "ancestor": {
+    "message": "Este elemento não tem posição própria; mostrando a mais próxima do seu código."
+  },
+  "kindExpression": {
+    "message": "expressão"
+  },
+  "kindVariable": {
+    "message": "variável"
+  },
+  "kindFunction": {
+    "message": "função"
+  },
+  "kindState": {
+    "message": "estado"
+  },
+  "kindProp": {
+    "message": "prop"
+  },
+  "kindExternal": {
+    "message": "pacote"
+  },
+  "kindUnresolved": {
+    "message": "não resolvido"
+  },
+  "cutCycle": {
+    "message": "recursão"
+  },
+  "cutDepth": {
+    "message": "profundo demais"
+  },
+  "propHint": {
+    "message": "definida pelo componente pai"
+  },
+  "openInSources": {
+    "message": "Abrir em Sources"
+  },
+  "openInEditor": {
+    "message": "Abrir no editor"
+  }
+}
