@@ -1,0 +1,24 @@
+{
+  "name": "@rastro/example-react",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small React store to try Rastro: every value on the screen has a trail to show.",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build --workspace @rastro/core --workspace @rastro/unplugin && vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@rastro/unplugin": "0.1.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.5"
+  },
+  "license": "MIT"
+}

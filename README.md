@@ -33,6 +33,17 @@ R$ 1.250,00
 | `@rastro/unplugin` | Build plugin: tags JSX with source positions and serves traces from the dev server |
 | `@rastro/extension` | Chrome DevTools extension: the **Rastro** pane in the Elements panel |
 
+## Try it
+
+The repository has a small React store where every value on the screen has a trail:
+
+```bash
+npm install
+npm run dev --workspace examples/react
+```
+
+Open it at `http://localhost:5173`, load the DevTools extension (below) and select the order total in the Elements panel. The **Rastro** pane shows the chain from `formatPrice(total)` through `useMemo`, `subtotal`, `discountFor` and `shippingFor`.
+
 ## Using the Vite plugin
 
 ```ts

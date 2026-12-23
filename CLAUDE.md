@@ -40,6 +40,7 @@ Ambiente: Windows, Node.js 22.18+, TypeScript estrito (`noUncheckedIndexedAccess
 | `packages/core` | `@rastro/core`: a análise estática, de uma expressão do JSX até as funções que produzem o valor |
 | `packages/unplugin` | `@rastro/unplugin`: marca o JSX com a posição no código e serve o rastro no dev server |
 | `packages/extension` | `@rastro/extension`: a barra Rastro na aba Elements do DevTools (WXT) |
+| `examples/react` | A loja de exemplo: demonstra o Rastro e o testa de ponta a ponta |
 
 Os próximos pacotes (adapters de runtime) estão no [roteiro](docs/roteiro.md), cada um com a sua etapa.
 

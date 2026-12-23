@@ -4,7 +4,8 @@
   "description": "Monorepo do Rastro: clique num valor na tela e veja a função que o produziu, o arquivo e as funções que ela consome.",
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "examples/*"
   ],
   "engines": {
     "node": ">=22.18"

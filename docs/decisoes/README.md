@@ -9,3 +9,4 @@ Cada arquivo registra uma decisão: o contexto, o que foi escolhido e o que fica
 | [formato.md](formato.md) | O formato do rastro, contrato entre o núcleo, os adapters e a extensão |
 | [plugin.md](plugin.md) | Como o plugin de build marca o JSX e protege o endpoint do dev server |
 | [extensao.md](extensao.md) | Como a extensão do DevTools lê a seleção, pede o rastro e o mostra |
+| [exemplo.md](exemplo.md) | A loja em React que demonstra o Rastro e o testa de ponta a ponta |

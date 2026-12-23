@@ -33,6 +33,17 @@ R$ 1.250,00
 | `@rastro/unplugin` | Plugin de build: marca o JSX com a posição no código e serve o rastro no dev server |
 | `@rastro/extension` | Extensão do Chrome DevTools: a barra **Rastro** na aba Elements |
 
+## Experimente
+
+O repositório tem uma loja pequena em React em que cada valor na tela tem um rastro:
+
+```bash
+npm install
+npm run dev --workspace examples/react
+```
+
+Abra em `http://localhost:5173`, carregue a extensão do DevTools (abaixo) e selecione o total do pedido na aba Elements. A barra **Rastro** mostra a cadeia de `formatPrice(total)` passando por `useMemo`, `subtotal`, `discountFor` e `shippingFor`.
+
 ## Usando o plugin do Vite
 
 ```ts
