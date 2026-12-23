@@ -13,7 +13,7 @@ export const unpluginFactory: UnpluginFactory<RastroOptions | undefined> = (opti
     const session = createSession(options);
     return {
         name: "rastro",
-        // Antes da transformaÃ§Ã£o do JSX, para que as posiÃ§Ãµes sejam as do cÃ³digo que o dev escreveu.
+        // Antes da transformação do JSX, para que as posições sejam as do código que o dev escreveu.
         enforce: "pre",
         transform: {
             filter: { id: { include: JSX_FILE, exclude: DEPENDENCY } },
@@ -28,7 +28,7 @@ export const unpluginFactory: UnpluginFactory<RastroOptions | undefined> = (opti
 
 function viteHooks(session: Session): Partial<VitePlugin> {
     return {
-        // SÃ³ no dev server: o build de produÃ§Ã£o nÃ£o leva o atributo nem o endpoint.
+        // Só no dev server: o build de produção não leva o atributo nem o endpoint.
         apply: "serve",
         configResolved: (config) => session.useRoot(config.root),
         configureServer: (server) => {
@@ -39,7 +39,7 @@ function viteHooks(session: Session): Partial<VitePlugin> {
 
 function mark(session: Session, code: string, id: string): Marked | undefined {
     const relativePath = relativeToRoot(session.root(), id);
-    // Fora da raiz nÃ£o haveria rastro: o endpoint recusa esses caminhos.
+    // Fora da raiz não haveria rastro: o endpoint recusa esses caminhos.
     if (relativePath === undefined) return undefined;
     return markJsx({ code, fileName: id, relativePath });
 }
