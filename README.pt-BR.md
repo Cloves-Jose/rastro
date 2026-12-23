@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-O Rastro é uma ferramenta de desenvolvimento local para projetos front-end. Você seleciona um elemento no DevTools do navegador, e o Rastro mostra de onde vem o valor que ele exibe: a função que o produz, o arquivo onde ela está e as funções que ela consome.
+O Rastro é uma ferramenta de desenvolvimento local para projetos React. Você seleciona um elemento no DevTools do navegador, e o Rastro mostra de onde vem o valor que ele exibe: a função que o produz, o arquivo onde ela está e as funções que ela consome.
 
 ```
 R$ 1.250,00
@@ -17,13 +17,13 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), e o plugin do Vite serve o rastro a partir do dev server, e a extensão do DevTools o mostra na aba Elements. O app de exemplo em React é o próximo passo. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, e um app de exemplo em React permite experimentar. O próximo passo é seguir as props até o componente pai que as passou. Veja o [roteiro](docs/roteiro.md).
 
 ## Como funciona
 
-1. Um plugin de build (primeiro o Vite, depois webpack e outros, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
+1. Um plugin de build (primeiro o Vite, depois o webpack, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
 2. Uma extensão do DevTools adiciona uma barra **Rastro** na aba Elements. Ao selecionar um elemento, ela pede o rastro ao dev server.
-3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. Os adapters de cada framework completam o que só o runtime sabe, como qual componente pai passou uma prop.
+3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. O que só o runtime sabe, como qual componente pai passou uma prop, vem da árvore de componentes do React na página.
 
 ## Pacotes
 

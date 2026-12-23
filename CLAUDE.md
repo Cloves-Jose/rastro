@@ -1,6 +1,6 @@
 # Rastro — instruções para o Claude
 
-**Rastro** é uma ferramenta de desenvolvimento local para front-end: o dev seleciona um elemento no DevTools do navegador e vê de onde vem o valor que ele mostra, ou seja, a função que o produz, o arquivo e as funções que ela consome. Funciona com vários frameworks. É também um projeto de portfólio e será open source.
+**Rastro** é uma ferramenta de desenvolvimento local para front-end: o dev seleciona um elemento no DevTools do navegador e vê de onde vem o valor que ele mostra, ou seja, a função que o produz, o arquivo e as funções que ela consome. Foca em React; outros frameworks ficam para projetos à parte. É também um projeto de portfólio e será open source.
 
 Responda em português do Brasil.
 
@@ -42,9 +42,7 @@ Ambiente: Windows, Node.js 22.18+, TypeScript estrito (`noUncheckedIndexedAccess
 | `packages/extension` | `@rastro/extension`: a barra Rastro na aba Elements do DevTools (WXT) |
 | `examples/react` | A loja de exemplo: demonstra o Rastro e o testa de ponta a ponta |
 
-Os próximos pacotes (adapters de runtime) estão no [roteiro](docs/roteiro.md), cada um com a sua etapa.
-
-- O formato de saída (`OriginNode`, em `packages/core/src/origin.ts`) é o contrato entre o núcleo, os adapters e a extensão. Mudá-lo é uma decisão: registre em `docs/decisoes/formato.md`.
+- O formato de saída (`OriginNode`, em `packages/core/src/origin.ts`) é o contrato entre o núcleo, o plugin e a extensão. Mudá-lo é uma decisão: registre em `docs/decisoes/formato.md`.
 - O núcleo não depende de navegador nem de framework de UI. O que é de um framework (como os hooks do React) fica num módulo com o nome dele.
 - Entre pacotes, importe pelo nome (`@rastro/core`), nunca por caminho relativo.
 - Um pacote ou uma pasta nova precisa de justificativa.

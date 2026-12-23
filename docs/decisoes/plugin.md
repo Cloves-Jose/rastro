@@ -26,5 +26,5 @@ O endpoint expõe o mapa do código-fonte, então só responde à própria máqu
 
 ## Fica de fora
 
-- Marcar o lugar onde um componente é usado: o valor de uma prop é resolvido pelos adapters de runtime.
-- O endpoint no webpack e nos outros bundlers: entra com o suporte a cada um.
+- Marcar o lugar onde um componente é usado: o valor de uma prop é resolvido em runtime, pela árvore do React.
+- O endpoint no webpack: entra na etapa dele no roteiro. Outros bundlers, quando alguém pedir.

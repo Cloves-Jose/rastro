@@ -4,7 +4,7 @@
 
 [Português](README.pt-BR.md)
 
-Rastro is a local development tool for front-end projects. Select an element in your browser's DevTools and Rastro shows where the value it displays comes from: the function that produces it, the file it lives in, and the functions that function depends on.
+Rastro is a local development tool for React projects. Select an element in your browser's DevTools and Rastro shows where the value it displays comes from: the function that produces it, the file it lives in, and the functions that function depends on.
 
 ```
 R$ 1.250,00
@@ -17,13 +17,13 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX), and the Vite plugin serves its traces from the dev server, and the DevTools extension shows them in the Elements panel. A React example app is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, and a React example app lets you try it. Following props up to the parent component that passed them is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How it works
 
-1. A build plugin (Vite first, then webpack and others through unplugin) tags each JSX element with its source position, in development only.
+1. A build plugin (Vite first, then webpack, through unplugin) tags each JSX element with its source position, in development only.
 2. A DevTools extension adds a **Rastro** pane to the Elements panel. When you select an element, it asks the dev server for the trail.
-3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. Framework adapters fill in what only the runtime knows, such as which parent passed a prop.
+3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. What only the runtime knows, such as which parent passed a prop, comes from React's component tree in the page.
 
 ## Packages
 
