@@ -18,7 +18,7 @@ R$ 1.250,00
       └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é tirar todas as posições do mesmo código; depois, o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
 
 ## Como funciona
 

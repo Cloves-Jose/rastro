@@ -6,7 +6,7 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Added
 
-- Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before.
+- Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before. Known issue: right after you save a file, until the change reaches the browser, the parent's position can point to the wrong column on lines that also have an HTML element before the component.
 - `@rastro/unplugin`: in development, the app's `react/jsx-dev-runtime` goes through a small Rastro runtime that records where each component element was created. It is hidden from stack traces in DevTools and is not part of production builds.
 - `@rastro/unplugin`: `GET /__rastro/trace` accepts `prop=` to trace the value that the element at that position passes to a prop.
 - `@rastro/core`: `Analyzer.traceProp(usage, prop)` traces the value a JSX element passes to a prop: the attribute, the spreads that may override it, or `children`.
