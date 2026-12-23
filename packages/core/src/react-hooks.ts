@@ -1,5 +1,6 @@
 import { Node, SyntaxKind, type CallExpression } from "ts-morph";
 import { resolveDeclaration } from "./declaration.js";
+import { isFunctionNode } from "./function-node.js";
 
 // Os hooks do React que mudam o caminho do valor. Os demais são tratados como qualquer função externa.
 const REACT_MODULE = "react";
@@ -47,5 +48,5 @@ function returnedValues(callback: Node & { getBody(): Node }): readonly Node[] {
 }
 
 function ownerFunction(node: Node): Node | undefined {
-    return node.getFirstAncestor((ancestor) => Node.isFunctionLikeDeclaration(ancestor));
+    return node.getFirstAncestor(isFunctionNode);
 }

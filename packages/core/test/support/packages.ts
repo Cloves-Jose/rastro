@@ -4,6 +4,8 @@ export function useState<T>(initial: T): [T, (value: T) => void];
 export function useReducer<S, A>(reducer: (state: S, action: A) => S, initial: S): [S, (action: A) => void];
 export function useMemo<T>(factory: () => T, deps: readonly unknown[]): T;
 export function useCallback<T>(callback: T, deps: readonly unknown[]): T;
+export function memo<T>(component: T): T;
+export function forwardRef<T>(render: T): T;
 `;
 
 export const DATE_FNS_TYPES = `

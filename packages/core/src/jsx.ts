@@ -1,4 +1,5 @@
 import { Node, SyntaxKind, type JsxExpression, type SourceFile } from "ts-morph";
+import { isFunctionNode } from "./function-node.js";
 
 /** As expressões `{...}` que produzem o que está no ponto clicado, e o componente em volta delas. */
 export type JsxLookup =
@@ -43,7 +44,7 @@ function attributeExpression(element: Node): (attribute: Node) => readonly JsxEx
 }
 
 function outermostFunction(node: Node): Node | undefined {
-    return node.getAncestors().filter((ancestor) => Node.isFunctionLikeDeclaration(ancestor)).at(-1);
+    return node.getAncestors().filter(isFunctionNode).at(-1);
 }
 
 function withComponent(expressions: readonly JsxExpression[], component: Node | undefined): JsxLookup {

@@ -153,4 +153,46 @@ export function App() {
             "    variable base @src/App.tsx:2",
         ));
     });
+
+    test("com um callback escrito como function", () => {
+        const source = `import { useMemo } from "react";
+const base = 2;
+export function App() {
+    const valor = useMemo(function () {
+        return base * 2;
+    }, []);
+    return <p>{valor}</p>;
+}
+`;
+
+        expect(trace(source, "{valor}")).toBe(lines(
+            "expression {valor} @src/App.tsx:7",
+            "  variable valor @src/App.tsx:4",
+            "    variable base @src/App.tsx:2",
+        ));
+    });
+
+    test("ignora o return de uma function dentro do callback", () => {
+        const source = `import { useMemo } from "react";
+const base = 2;
+const outro = 3;
+export function App() {
+    const valor = useMemo(() => {
+        const ignorar = [1].map(function () {
+            return outro;
+        });
+        return base * ignorar.length;
+    }, []);
+    return <p>{valor}</p>;
+}
+`;
+
+        expect(trace(source, "{valor}")).toBe(lines(
+            "expression {valor} @src/App.tsx:11",
+            "  variable valor @src/App.tsx:5",
+            "    variable base @src/App.tsx:2",
+            "    variable ignorar @src/App.tsx:6",
+            "      variable outro @src/App.tsx:3",
+        ));
+    });
 });

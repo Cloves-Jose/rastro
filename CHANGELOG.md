@@ -11,3 +11,8 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 - `@rastro/unplugin`: Vite plugin that tags each HTML element in JSX with `data-rastro-source="file:line:column"` during development and serves traces at `GET /__rastro/trace?file=&line=&column=`, answering only requests from `localhost`.
 - `@rastro/core`: `Analyzer.invalidate(file)` re-reads a file that changed on disk in the next trace.
 - `@rastro/core`: static analysis from a JSX position to the chain of functions that produce the value, covering variables, imports, project functions and their dependencies, `useState`, `useMemo`, props and `map` callbacks.
+
+### Fixed
+
+- `@rastro/core`: props of components written as `function` expressions, such as `memo(function Row({ item }) {...})` or `forwardRef(function Field(props, ref) {...})`, are traced as props instead of disappearing from the trail.
+- `@rastro/core`: `useMemo(function () { return value; })` follows the value it returns, and the `return` of a `function` nested in a `useMemo` callback no longer counts as the memoized value.
