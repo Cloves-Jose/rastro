@@ -3,6 +3,7 @@
     "target": "ES2023",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "customConditions": ["@rastro/source"],
     "lib": ["ES2024"],
     "strict": true,
     "noUncheckedIndexedAccess": true,

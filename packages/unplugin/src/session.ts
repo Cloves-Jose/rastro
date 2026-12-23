@@ -1,0 +1,47 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { createAnalyzer, type Analyzer, type AnalyzerOptions } from "@rastro/core";
+import type { Tracer } from "./endpoint.js";
+
+export interface RastroOptions {
+    /**
+     * O tsconfig do código do app, relativo à raiz do projeto. Sem ele, vale o primeiro que existir
+     * entre `tsconfig.app.json` e `tsconfig.json`.
+     */
+    readonly tsconfig?: string;
+}
+
+// Num projeto criado pelo Vite, o tsconfig.json só aponta para os outros; o do app é o tsconfig.app.json.
+const TSCONFIG_CANDIDATES = ["tsconfig.app.json", "tsconfig.json"];
+
+/** O estado do plugin num dev server: a raiz do projeto e o analisador dela. */
+export interface Session extends Tracer {
+    readonly useRoot: (root: string) => void;
+    readonly invalidate: (file: string) => void;
+}
+
+export function createSession(options: RastroOptions): Session {
+    let root = process.cwd();
+    let analyzer: Analyzer | undefined;
+    // Só no primeiro rastro: carregar o projeto no ts-morph custa, e quem não usa a extensão não paga.
+    const current = (): Analyzer => (analyzer ??= createAnalyzer(analyzerOptions(root, options)));
+    return {
+        root: () => root,
+        useRoot: (next) => {
+            root = next;
+            analyzer = undefined;
+        },
+        trace: (position) => current().trace(position),
+        invalidate: (file) => analyzer?.invalidate(file),
+    };
+}
+
+function analyzerOptions(root: string, options: RastroOptions): AnalyzerOptions {
+    const tsconfig = findTsconfig(root, options);
+    return tsconfig === undefined ? { root } : { root, tsConfigFilePath: tsconfig };
+}
+
+function findTsconfig(root: string, options: RastroOptions): string | undefined {
+    const candidates = options.tsconfig === undefined ? TSCONFIG_CANDIDATES : [options.tsconfig];
+    return candidates.map((candidate) => path.resolve(root, candidate)).find((file) => existsSync(file));
+}
