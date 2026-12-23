@@ -1,6 +1,6 @@
 import MagicString, { type SourceMap } from "magic-string";
 import { ts } from "ts-morph";
-import { SOURCE_ATTRIBUTE } from "./protocol.js";
+import { formatSource, SOURCE_ATTRIBUTE } from "./protocol.js";
 
 export interface MarkInput {
     readonly code: string;
@@ -48,5 +48,5 @@ function isIntrinsicOpening(node: ts.Node): node is Opening {
 // Sem os ponteiros para o pai, que o parser não monta por padrão, o nó não sabe o próprio arquivo.
 function sourceOf(sourceFile: ts.SourceFile, opening: Opening, relativePath: string): string {
     const { line, character } = sourceFile.getLineAndCharacterOfPosition(opening.getStart(sourceFile));
-    return `${relativePath}:${line + 1}:${character + 1}`;
+    return formatSource({ file: relativePath, line: line + 1, column: character + 1 });
 }
