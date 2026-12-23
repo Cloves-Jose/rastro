@@ -9,12 +9,11 @@ Cada etapa termina com `npm run check` verde e algo que se possa demonstrar.
 - [x] **3. Extensão do DevTools** (`@rastro/extension`, com WXT): uma barra lateral na aba Elements que mostra o rastro do elemento selecionado (`$0`) e abre cada passo no editor.
 - [x] **4. App de exemplo em React** (`examples/react`): uma loja pequena para demonstrar e testar de ponta a ponta.
 
-## v0.2: segundo framework
+## v0.2: React completo
 
-- [ ] **5. Vue SFC**: extrair as expressões do `<template>` com `@vue/compiler-sfc` e reaproveitar a análise de TypeScript do `<script setup>`.
-- [ ] **6. Adapters de runtime** (`@rastro/react`, `@rastro/vue`): resolver de qual componente pai veio uma prop, lendo a árvore do framework na página.
-- [ ] **7. App de exemplo em Vue** e suporte ao webpack pelo unplugin.
+- [ ] **5. Props em runtime**: a extensão lê a árvore do React na página para saber qual componente pai passou uma prop, e o rastro continua no pai em vez de parar na prop.
+- [ ] **6. webpack**: o unplugin marca o JSX e serve o endpoint também no dev server do webpack.
 
 ## Depois
 
-Registradas em [escopo](decisoes/escopo.md): Svelte e Solid, estado global (Redux, Zustand, React Query), o caminho até a requisição HTTP, um painel próprio no DevTools, um servidor MCP para agentes de IA e uma extensão do VS Code com o mapa das funções.
+Registradas em [escopo](decisoes/escopo.md): estado global (Redux, Zustand, React Query), o caminho até a requisição HTTP, um painel próprio no DevTools, um servidor MCP para agentes de IA e uma extensão do VS Code com o mapa das funções.
