@@ -91,12 +91,8 @@
     "message": "set by the parent component",
     "description": "Next to a prop: its origin is in the parent"
   },
-  "openInSources": {
-    "message": "Open in Sources",
-    "description": "Tooltip of the file link"
-  },
   "openInEditor": {
     "message": "Open in editor",
-    "description": "Button that opens the file in the code editor"
+    "description": "Tooltip of the file link, which opens the file in the code editor"
   }
 }

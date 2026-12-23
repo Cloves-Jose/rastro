@@ -6,7 +6,7 @@ Cada etapa termina com `npm run check` verde e algo que se possa demonstrar.
 
 - [x] **1. Núcleo de análise para JSX** (`@rastro/core`): de `arquivo:linha:coluna` até a cadeia de origem. Cobre variáveis, imports, funções e o que elas consomem, `useState`, `useMemo`, props e callbacks de `map`.
 - [x] **2. Plugin de build** (`@rastro/unplugin`): marca cada elemento do JSX com a posição no código, só em desenvolvimento, e expõe no dev server um endpoint que chama o núcleo. Começa pelo Vite. O endpoint só responde em `localhost`.
-- [x] **3. Extensão do DevTools** (`@rastro/extension`, com WXT): uma barra lateral na aba Elements que mostra o rastro do elemento selecionado (`$0`) e abre cada passo na aba Sources ou no editor.
+- [x] **3. Extensão do DevTools** (`@rastro/extension`, com WXT): uma barra lateral na aba Elements que mostra o rastro do elemento selecionado (`$0`) e abre cada passo no editor.
 - [ ] **4. App de exemplo em React** (`examples/react`): uma loja pequena para demonstrar e testar de ponta a ponta.
 
 ## v0.2: segundo framework
@@ -17,4 +17,4 @@ Cada etapa termina com `npm run check` verde e algo que se possa demonstrar.
 
 ## Depois
 
-Registradas em [escopo](decisoes/escopo.md): Svelte e Solid, estado global (Redux, Zustand, React Query), o caminho até a requisição HTTP, um painel próprio no DevTools e um servidor MCP para agentes de IA.
+Registradas em [escopo](decisoes/escopo.md): Svelte e Solid, estado global (Redux, Zustand, React Query), o caminho até a requisição HTTP, um painel próprio no DevTools, um servidor MCP para agentes de IA e uma extensão do VS Code com o mapa das funções.

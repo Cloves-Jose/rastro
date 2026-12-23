@@ -63,7 +63,7 @@ A extensão ainda não está na Chrome Web Store. Para usar a partir deste repos
 3. Escolha a pasta `packages/extension/.output/chrome-mv3`.
 4. Rode o seu app Vite com o plugin, abra-o em `localhost`, abra o DevTools e selecione um elemento na aba Elements. A barra **Rastro** fica ao lado de Styles e Computed.
 
-Clique num arquivo para abrir aquele passo na aba Sources, ou no botão ↗ para abri-lo no editor.
+Clique num arquivo para abrir aquele passo no editor, pelo middleware `/__open-in-editor` do Vite.
 
 ## Desenvolvimento
 

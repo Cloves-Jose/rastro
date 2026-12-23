@@ -68,9 +68,6 @@
   "propHint": {
     "message": "definida pelo componente pai"
   },
-  "openInSources": {
-    "message": "Abrir em Sources"
-  },
   "openInEditor": {
     "message": "Abrir no editor"
   }

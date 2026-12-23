@@ -63,7 +63,7 @@ The extension is not in the Chrome Web Store yet. To try it from this repository
 3. Pick the `packages/extension/.output/chrome-mv3` folder.
 4. Start your Vite app with the plugin, open it at `localhost`, open DevTools and select an element in the Elements panel. The **Rastro** pane is next to Styles and Computed.
 
-Click a file to open that step in the Sources panel, or the ↗ button to open it in your editor.
+Click a file to open that step in your editor, through the `/__open-in-editor` middleware of Vite.
 
 ## Development
 
