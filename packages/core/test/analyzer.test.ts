@@ -138,4 +138,30 @@ describe("um projeto em disco", () => {
             "  variable apelido @Saudacao.tsx:1",
         ));
     });
+
+    test("relê um arquivo importado depois que ele é invalidado", () => {
+        const root = mkdtempSync(path.join(tmpdir(), "rastro-"));
+        const helper = path.join(root, "nome.ts");
+        writeFileSync(path.join(root, "Saudacao.tsx"), "import { nome } from './nome';\nexport const Saudacao = () => <p>{nome()}</p>;\n");
+        writeFileSync(helper, "export function nome() { return 'Ana'; }\n");
+        const analyzer = createAnalyzer({ root });
+        analyzer.trace({ file: "Saudacao.tsx", line: 2, column: 33 });
+
+        writeFileSync(helper, "export function apelido() { return 'Ana'; }\nexport function nome() { return apelido(); }\n");
+        analyzer.invalidate("nome.ts");
+
+        expect(render(analyzer.trace({ file: "Saudacao.tsx", line: 2, column: 33 }))).toBe(lines(
+            "expression {nome()} @Saudacao.tsx:2",
+            "  function nome() @nome.ts:2",
+            "    function apelido() @nome.ts:1",
+        ));
+    });
+
+    test("invalidar um arquivo que o rastro nunca leu não muda nada", () => {
+        const analyzer = createAnalyzer({ root: fixture });
+
+        analyzer.invalidate("src/nao-existe.ts");
+
+        expect(analyzer.trace({ file: "src/nao-existe.tsx", line: 1, column: 1 }).kind).toBe("file-not-found");
+    });
 });

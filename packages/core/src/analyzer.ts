@@ -8,6 +8,8 @@ import type { OriginNode, SourceLocation, TraceResult } from "./origin.js";
 export interface Analyzer {
     /** O rastro do valor que está na posição de um arquivo `.tsx` ou `.jsx`. */
     trace(position: SourceLocation): TraceResult;
+    /** Avisa que um arquivo mudou no disco: o próximo rastro relê o arquivo, se já o tinha lido. */
+    invalidate(file: string): void;
 }
 
 export interface AnalyzerOptions {
@@ -56,6 +58,10 @@ function analyzerFor(project: Project, root: string, refresh: Refresh): Analyzer
             if (sourceFile === undefined) return { kind: "file-not-found", file: position.file };
             refresh(sourceFile);
             return traceInFile(sourceFile, { root, position });
+        },
+        invalidate: (file) => {
+            const sourceFile = project.getSourceFile(resolveFile(root, file));
+            if (sourceFile !== undefined) refresh(sourceFile);
         },
     };
 }
