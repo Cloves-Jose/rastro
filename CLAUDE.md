@@ -8,7 +8,7 @@ Responda em português do Brasil.
 
 - O Claude implementa. Numa mudança que não seja trivial, apresente antes o plano: os arquivos, a abordagem e os riscos.
 - Para um bug, escreva primeiro um teste que o reproduza e falhe; depois, a correção.
-- Trabalhe num branch: a `main` só recebe PRs com o CI verde. Commits em português, no formato Conventional Commits (`feat:`, `fix:`, `docs:`).
+- Trabalhe num branch: a `main` só recebe PRs com o CI verde. Commits em português, no formato Conventional Commits (`feat:`, `fix:`, `docs:`). Commits e PRs não levam co-autoria nem atribuição do Claude (`Co-Authored-By`, "Generated with Claude Code").
 - **Nunca publique nada** (npm, Chrome Web Store, tag, *release*) sem um pedido explícito do autor.
 - Siga o [roteiro](docs/roteiro.md). Uma ideia que não serve ao [escopo](docs/decisoes/escopo.md) é registrada lá, em vez de implementada.
 
