@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { createAnalyzer, type Analyzer, type AnalyzerOptions } from "@rastro/core";
+import { createAnalyzer, type Analyzer, type AnalyzerOptions, type SourceLocation } from "@rastro/core";
 import type { Tracer } from "./endpoint.js";
+import { originalPosition } from "./mark.js";
 
 export interface RastroOptions {
     /**
@@ -32,8 +33,16 @@ export function createSession(options: RastroOptions): Session {
             analyzer = undefined;
         },
         trace: (position) => current().trace(position),
+        traceProp: (usage, prop) => current().traceProp(unmarked(root, usage), prop),
         invalidate: (file) => analyzer?.invalidate(file),
     };
+}
+
+/** A posição que o React dá foi contada no código marcado; o analisador lê o arquivo sem a marcação. */
+function unmarked(root: string, usage: SourceLocation): SourceLocation {
+    const fileName = path.resolve(root, usage.file);
+    if (!existsSync(fileName)) return usage;
+    return originalPosition({ code: readFileSync(fileName, "utf8"), fileName, relativePath: usage.file }, usage);
 }
 
 function analyzerOptions(root: string, options: RastroOptions): AnalyzerOptions {

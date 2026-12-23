@@ -1,5 +1,5 @@
 import type { SourceLocation, TraceResult } from "@rastro/core";
-import { formatSource, TRACE_PATH } from "@rastro/unplugin/protocol";
+import { formatSource, PROP_PARAM, TRACE_PATH } from "@rastro/unplugin/protocol";
 import type { ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { lines, positionOf, render, startDevServer } from "./support/dev-server.js";
@@ -104,29 +104,100 @@ const CASES: readonly { readonly name: string; readonly file: string; readonly e
     },
 ];
 
-describe("a loja de exemplo com o dev server do Vite", () => {
-    let server: ViteDevServer;
-    let origin: string;
+// Cada caso é um componente que recebe uma prop: a posição vem do código que o navegador recebe, como o React a daria.
+const PROP_CASES: readonly { readonly name: string; readonly file: string; readonly component: string; readonly prop: string; readonly trail: string }[] = [
+    {
+        name: "o produto de um card vem da lista filtrada pela categoria",
+        file: "src/catalog/catalog.tsx",
+        component: "ProductCard",
+        prop: "product",
+        trail: lines(
+            "expression {product} @src/catalog/catalog.tsx:21",
+            "  variable product @src/catalog/catalog.tsx:21",
+            "    variable visible @src/catalog/catalog.tsx:11",
+            "      function inCategory() @src/catalog/products.ts:22",
+            "      variable PRODUCTS @src/catalog/products.ts:13",
+            "      state category @src/catalog/catalog.tsx:10",
+        ),
+    },
+    {
+        name: "a linha do carrinho, num componente no memo, vem das linhas que o pai recebe",
+        file: "src/cart/cart-list.tsx",
+        component: "CartRow",
+        prop: "line",
+        trail: lines(
+            "expression {line} @src/cart/cart-list.tsx:15",
+            "  variable line @src/cart/cart-list.tsx:15",
+            "    prop lines @src/cart/cart-list.tsx:11",
+        ),
+    },
+    {
+        name: "o rótulo do cupom, num componente no forwardRef, é um texto fixo",
+        file: "src/checkout/order-summary.tsx",
+        component: "CouponField",
+        prop: "label",
+        trail: `expression "Coupon code" @src/checkout/order-summary.tsx:22`,
+    },
+];
 
-    beforeAll(async () => {
-        ({ server, origin } = await startDevServer());
-    });
-    afterAll(() => server.close());
+describe("a loja de exemplo com o dev server do Vite", () => {
+    const origin = devServerOrigin();
 
     test.each(CASES)("$name", async ({ file, element, trail }) => {
         const position = positionOf(file, element);
 
-        expect(await servedModule(origin, file)).toContain(JSON.stringify(formatSource(position)));
-        expect(render(await traceOf(origin, position))).toBe(trail);
+        expect(await servedModule(origin(), file)).toContain(JSON.stringify(formatSource(position)));
+        expect(render(await traceOf(origin(), position))).toBe(trail);
     });
 });
+
+describe("as props da loja, pelo componente pai", () => {
+    const origin = devServerOrigin();
+
+    test.each(PROP_CASES)("$name", async ({ file, component, prop, trail }) => {
+        const usage = usageIn(await servedModule(origin(), file), file, component);
+
+        expect(render(await traceOf(origin(), usage, prop))).toBe(trail);
+    });
+
+    test("o código do app usa o runtime do JSX do Rastro, escondido das pilhas no DevTools", async () => {
+        const runtime = await servedModule(origin(), "@id/__x00__rastro:jsx-dev-runtime");
+
+        expect(await servedModule(origin(), "src/app.tsx")).toContain(`from "/@id/__x00__rastro:jsx-dev-runtime"`);
+        expect(inlineSourceMap(runtime)).toMatchObject({ x_google_ignoreList: [0] });
+    });
+});
+
+/** Sobe o dev server da loja antes dos testes do bloco e o fecha depois; devolve a origem dele. */
+function devServerOrigin(): () => string {
+    let server: ViteDevServer | undefined;
+    let origin = "";
+    beforeAll(async () => {
+        ({ server, origin } = await startDevServer());
+    });
+    afterAll(() => server?.close());
+    return () => origin;
+}
 
 async function servedModule(origin: string, file: string): Promise<string> {
     return (await fetch(new URL(file, `${origin}/`))).text();
 }
 
-async function traceOf(origin: string, position: SourceLocation): Promise<TraceResult> {
+async function traceOf(origin: string, position: SourceLocation, prop?: string): Promise<TraceResult> {
     const url = new URL(TRACE_PATH, origin);
     url.search = new URLSearchParams({ file: position.file, line: String(position.line), column: String(position.column) }).toString();
+    if (prop !== undefined) url.searchParams.set(PROP_PARAM, prop);
     return (await fetch(url)).json() as Promise<TraceResult>;
+}
+
+/** Onde o compilador diz ao React que o componente foi criado: os argumentos do `jsxDEV` no módulo servido. */
+function usageIn(code: string, file: string, component: string): SourceLocation {
+    const match = new RegExp(`jsxDEV\\(${component}, [\\s\\S]*?lineNumber: (\\d+),\\s*columnNumber: (\\d+)`).exec(code);
+    if (match === null) throw new Error(`${component} não é criado em ${file}`);
+    return { file, line: Number(match[1]), column: Number(match[2]) };
+}
+
+function inlineSourceMap(code: string): unknown {
+    const encoded = /sourceMappingURL=data:application\/json;base64,(\S+)/.exec(code)?.[1] ?? "";
+    return JSON.parse(Buffer.from(encoded, "base64").toString());
 }

@@ -1,6 +1,7 @@
 import { createUnplugin, type UnpluginFactory } from "unplugin";
 import type { Plugin as VitePlugin } from "vite";
 import { createTraceMiddleware } from "./endpoint.js";
+import { loadJsxSource, resolveJsxRuntime } from "./jsx-source.js";
 import { markJsx, type Marked } from "./mark.js";
 import { relativeToRoot } from "./paths.js";
 import { createSession, type RastroOptions, type Session } from "./session.js";
@@ -18,6 +19,8 @@ export const unpluginFactory: UnpluginFactory<RastroOptions | undefined> = (opti
             filter: { id: { include: JSX_FILE, exclude: DEPENDENCY } },
             handler: (code, id) => mark(session, code, id),
         },
+        resolveId: (id, importer) => resolveJsxRuntime(id, importer),
+        load: (id) => loadJsxSource(id),
         watchChange: (id) => session.invalidate(id),
         vite: viteHooks(session),
     };

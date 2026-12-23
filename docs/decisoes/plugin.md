@@ -14,6 +14,8 @@ A extensão do DevTools vê o DOM; o núcleo precisa de `arquivo:linha:coluna`. 
 - **O endpoint é `GET /__rastro/trace?file=&line=&column=`** e devolve o `TraceResult` do núcleo em JSON. Um pedido mal formado recebe `400` com `{ kind: "invalid-request", reason }`.
 - **O analisador é criado no primeiro rastro**, com o `tsconfig` da opção, ou o primeiro que existir entre `tsconfig.app.json` (o do código do app num projeto criado pelo Vite) e `tsconfig.json`.
 - **O watcher do bundler invalida os arquivos no analisador**, para que o rastro acompanhe a edição dos arquivos importados.
+- **O `react/jsx-dev-runtime` do app passa pelo runtime do Rastro**, um módulo virtual que guarda a posição de cada componente para a extensão ([runtime](runtime.md)). O próprio runtime do Rastro importa o do React. No build de produção o JSX usa o `react/jsx-runtime`, que não é tocado.
+- **O endpoint aceita `prop=`**: com ele, o rastro é o do valor que o elemento na posição passa à prop. Antes, a coluna é convertida do código marcado, que é o que o compilador vê, para o original.
 
 ## Segurança
 
@@ -26,5 +28,5 @@ O endpoint expõe o mapa do código-fonte, então só responde à própria máqu
 
 ## Fica de fora
 
-- Marcar o lugar onde um componente é usado: o valor de uma prop é resolvido em runtime, pela árvore do React.
+- Marcar o lugar onde um componente é usado: o atributo chegaria às props do componente, e um `{...props}` o levaria ao DOM com a posição errada. A posição vem do runtime do JSX.
 - O endpoint no webpack: entra na etapa dele no roteiro. Outros bundlers, quando alguém pedir.

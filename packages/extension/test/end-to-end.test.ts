@@ -27,7 +27,7 @@ describe("a barra com o dev server do Vite", () => {
     afterAll(() => server.close());
 
     test("mostra o rastro do elemento que o plugin marcou", async () => {
-        const state = await traceSelection({ origin, source: "src/Preco.tsx:4:12", ancestor: false }, fetch);
+        const state = await traceSelection({ origin, source: "src/Preco.tsx:4:12", ancestor: false, usages: [] }, fetch);
 
         expect(state.kind === "traced" && state.origins.map((node) => [node.name, node.children.map((child) => child.name)])).toEqual([
             ["{formatarPreco(10)}", ["formatarPreco()"]],

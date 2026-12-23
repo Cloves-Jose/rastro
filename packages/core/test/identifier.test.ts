@@ -89,7 +89,47 @@ describe("as props", () => {
 
         expect(trace(source, "{props")).toBe(lines(
             "expression {props.valor} @src/App.tsx:2",
+            "  prop valor @src/App.tsx:1",
+        ));
+    });
+
+    test("recebidas inteiras e lidas em profundidade, valem pela prop do primeiro nível", () => {
+        const source = `export function Preco(props: { pedido: { total: number } }) {
+    return <span>{props.pedido.total}</span>;
+}
+`;
+
+        expect(trace(source, "{props")).toBe(lines(
+            "expression {props.pedido.total} @src/App.tsx:2",
+            "  prop pedido @src/App.tsx:1",
+        ));
+    });
+
+    test("recebidas inteiras e repassadas, aparecem pelo nome do parâmetro", () => {
+        const source = `export function Preco(props: { valor: number }) {
+    return <span>{formatar(props)}</span>;
+}
+function formatar(props: { valor: number }) {
+    return String(props.valor);
+}
+`;
+
+        expect(trace(source, "{formatar")).toBe(lines(
+            "expression {formatar(props)} @src/App.tsx:2",
+            "  function formatar() @src/App.tsx:4",
             "  prop props @src/App.tsx:1",
+        ));
+    });
+
+    test("renomeadas na desestruturação, aparecem pelo nome da prop", () => {
+        const source = `export function Preco({ valor: v }: { valor: number }) {
+    return <span>{v}</span>;
+}
+`;
+
+        expect(trace(source, "{v}")).toBe(lines(
+            "expression {v} @src/App.tsx:2",
+            "  prop valor @src/App.tsx:1",
         ));
     });
 

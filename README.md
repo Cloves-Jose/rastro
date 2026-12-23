@@ -15,15 +15,16 @@ R$ 1.250,00
     │ ├ aplicarDesconto()       src/desconto.ts:1
     │ └ somarItens()            src/pedido.ts:5
     └ itens (prop)              src/ResumoPedido.tsx:5
+      └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, and a React example app lets you try it. Following props up to the parent component that passed them is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, following props up to the parent component that passed them, and a React example app lets you try it. Webpack support is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How it works
 
 1. A build plugin (Vite first, then webpack, through unplugin) tags each JSX element with its source position, in development only.
 2. A DevTools extension adds a **Rastro** pane to the Elements panel. When you select an element, it asks the dev server for the trail.
-3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. What only the runtime knows, such as which parent passed a prop, comes from React's component tree in the page.
+3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. When the value comes from a prop, the extension finds the parent in React's component tree in the page, and the trail continues where the parent passed it.
 
 ## Packages
 

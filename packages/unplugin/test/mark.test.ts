@@ -1,9 +1,26 @@
 import { describe, expect, test } from "vitest";
-import { markJsx } from "../src/mark.js";
+import { markJsx, originalPosition } from "../src/mark.js";
 
 function mark(code: string): string | undefined {
     return markJsx({ code, fileName: "/projeto/src/App.tsx", relativePath: "src/App.tsx" })?.code;
 }
+
+describe("a posição no código marcado, de volta ao original", () => {
+    const code = "const x = (\n    <section><Preco valor={1} /><p><Botao /></p></section>\n);";
+    const input = { code, fileName: "/projeto/src/App.tsx", relativePath: "src/App.tsx" };
+    // Onde o compilador do JSX, que recebe o código marcado, vê cada tag.
+    const markedColumn = (tag: string): number => (mark(code) ?? "").split("\n")[1]?.indexOf(tag) ?? -1;
+
+    test("desconta o atributo de cada elemento HTML que vem antes na linha", () => {
+        expect(originalPosition(input, { file: "src/App.tsx", line: 2, column: markedColumn("<Preco") + 1 })).toEqual({ file: "src/App.tsx", line: 2, column: 14 });
+        expect(originalPosition(input, { file: "src/App.tsx", line: 2, column: markedColumn("<Botao") + 1 })).toEqual({ file: "src/App.tsx", line: 2, column: 36 });
+    });
+
+    test("numa linha sem elementos HTML antes, a posição já é a original", () => {
+        expect(originalPosition(input, { file: "src/App.tsx", line: 2, column: 5 })).toEqual({ file: "src/App.tsx", line: 2, column: 5 });
+        expect(originalPosition(input, { file: "src/App.tsx", line: 1, column: 7 })).toEqual({ file: "src/App.tsx", line: 1, column: 7 });
+    });
+});
 
 describe("a marcação do JSX", () => {
     test("cada elemento HTML recebe a posição da sua tag", () => {

@@ -15,15 +15,16 @@ R$ 1.250,00
     │ ├ aplicarDesconto()       src/desconto.ts:1
     │ └ somarItens()            src/pedido.ts:5
     └ itens (prop)              src/ResumoPedido.tsx:5
+      └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, e um app de exemplo em React permite experimentar. O próximo passo é seguir as props até o componente pai que as passou. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
 
 ## Como funciona
 
 1. Um plugin de build (primeiro o Vite, depois o webpack, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
 2. Uma extensão do DevTools adiciona uma barra **Rastro** na aba Elements. Ao selecionar um elemento, ela pede o rastro ao dev server.
-3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. O que só o runtime sabe, como qual componente pai passou uma prop, vem da árvore de componentes do React na página.
+3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. Quando o valor vem de uma prop, a extensão acha o pai na árvore de componentes do React na página, e o rastro continua onde o pai a passou.
 
 ## Pacotes
 
