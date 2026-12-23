@@ -1,0 +1,28 @@
+{
+  "name": "@rastro/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static data-flow analysis behind Rastro: from a JSX expression to the functions that produce its value.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@rastro/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "ts-morph": "^29.0.1"
+  },
+  "license": "MIT"
+}

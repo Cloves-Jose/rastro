@@ -1,0 +1,23 @@
+# Análise estática
+
+## Contexto
+
+O núcleo recebe `arquivo:linha:coluna` e devolve a cadeia de origem do valor que o JSX mostra nesse ponto.
+
+## Decisão
+
+- **ts-morph sobre a API do compilador do TypeScript.** Ela resolve imports, re-exports e os aliases do `tsconfig` como o build. O ts-morph traz a própria cópia do compilador (6.x), porque o TypeScript 7, que o projeto usa para checar os tipos, é nativo e não expõe a API em JavaScript.
+- **O clique escolhe a expressão mais próxima.** Numa expressão `{...}`, vale ela; num elemento, as expressões filhas diretas (o texto que ele mostra) e, sem elas, as dos atributos.
+- **Cada nó do rastro é uma origem:** variável (seguida até a inicialização), função do projeto (com as funções que ela chama, em qualquer ponto do corpo), estado, prop, pacote externo ou chamada não resolvida.
+- **A biblioteca padrão é omitida.** `toFixed` ou `reduce` não dizem nada sobre a origem; o objeto em que foram chamados, sim, e é seguido.
+- **Props param no componente.** A análise estática não sabe qual pai renderizou o componente; isso é trabalho dos adapters de runtime.
+- **Parâmetros de callbacks de métodos** (`itens.map((item) => ...)`) são seguidos até o objeto do método (`itens`).
+- **Recursões e cadeias longas são cortadas** e marcadas com `cut`: `cycle` quando a função reaparece no mesmo ramo, `depth` depois de `MAX_DEPTH` níveis.
+- **Num projeto em disco, o arquivo clicado é relido a cada rastro**, porque o dev continua editando.
+
+## Limites conhecidos
+
+- O setter do `useState` não é seguido: quem muda o estado só aparece em runtime.
+- Um hook customizado desestruturado aparece inteiro, não só a propriedade usada.
+- Os outros arquivos do projeto não são relidos a cada rastro; o plugin de build vai invalidá-los quando o Vite avisar de uma mudança.
+- Chamadas dinâmicas (`handlers[tipo]()`) aparecem como `unresolved`: melhor mostrar a dúvida do que errar com confiança.

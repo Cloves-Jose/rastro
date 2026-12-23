@@ -1,0 +1,26 @@
+{
+  "name": "rastro-monorepo",
+  "private": true,
+  "description": "Monorepo do Rastro: clique num valor na tela e veja a função que o produziu, o arquivo e as funções que ela consome.",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint --deny-warnings",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
