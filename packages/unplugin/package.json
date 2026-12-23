@@ -1,0 +1,42 @@
+{
+  "name": "@rastro/unplugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build plugin for Rastro: marks each JSX element with its source position and serves traces from the dev server.",
+  "type": "module",
+  "exports": {
+    "./vite": {
+      "@rastro/source": "./src/vite.ts",
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@rastro/core": "0.1.0",
+    "magic-string": "^1.5.3",
+    "ts-morph": "^29.0.1",
+    "unplugin": "^3.8.0"
+  },
+  "peerDependencies": {
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  },
+  "license": "MIT"
+}

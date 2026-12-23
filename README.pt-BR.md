@@ -17,7 +17,7 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX); o plugin de build e a extensão do DevTools são os próximos passos. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), e o plugin do Vite serve o rastro a partir do dev server; a extensão do DevTools é o próximo passo. Veja o [roteiro](docs/roteiro.md).
 
 ## Como vai funcionar
 
@@ -30,6 +30,28 @@ R$ 1.250,00
 | Pacote | O que faz |
 |---|---|
 | `@rastro/core` | Análise estática do fluxo de dados: de uma posição no JSX até a árvore de origem |
+| `@rastro/unplugin` | Plugin de build: marca o JSX com a posição no código e serve o rastro no dev server |
+
+## Usando o plugin do Vite
+
+```ts
+// vite.config.ts
+import react from "@vitejs/plugin-react";
+import rastro from "@rastro/unplugin/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [rastro(), react()],
+});
+```
+
+Em desenvolvimento, cada elemento HTML do JSX leva a sua posição, como `data-rastro-source="src/Preco.tsx:4:12"`, e o dev server responde com o rastro dessa posição:
+
+```bash
+curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
+```
+
+O endpoint só responde a pedidos de `localhost`, e o build de produção não leva nem o atributo nem o endpoint. Se o `tsconfig` do app não for `tsconfig.app.json` nem `tsconfig.json`, informe com `rastro({ tsconfig: "tsconfig.web.json" })`.
 
 ## Desenvolvimento
 

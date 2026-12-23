@@ -17,7 +17,7 @@ R$ 1.250,00
     └ itens (prop)              src/ResumoPedido.tsx:5
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX); the build plugin and the DevTools extension are next. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), and the Vite plugin serves its traces from the dev server; the DevTools extension is next. See the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How it will work
 
@@ -30,6 +30,28 @@ R$ 1.250,00
 | Package | What it does |
 |---|---|
 | `@rastro/core` | Static data-flow analysis: from a JSX position to the origin tree |
+| `@rastro/unplugin` | Build plugin: tags JSX with source positions and serves traces from the dev server |
+
+## Using the Vite plugin
+
+```ts
+// vite.config.ts
+import react from "@vitejs/plugin-react";
+import rastro from "@rastro/unplugin/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [rastro(), react()],
+});
+```
+
+In development, each HTML element rendered from JSX carries its position, such as `data-rastro-source="src/Preco.tsx:4:12"`, and the dev server answers with the trail of that position:
+
+```bash
+curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
+```
+
+The endpoint only answers requests from `localhost`, and production builds carry neither the attribute nor the endpoint. If your app's `tsconfig` is not `tsconfig.app.json` or `tsconfig.json`, pass it with `rastro({ tsconfig: "tsconfig.web.json" })`.
 
 ## Development
 

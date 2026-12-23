@@ -13,11 +13,10 @@ O núcleo recebe `arquivo:linha:coluna` e devolve a cadeia de origem do valor qu
 - **Props param no componente.** A análise estática não sabe qual pai renderizou o componente; isso é trabalho dos adapters de runtime.
 - **Parâmetros de callbacks de métodos** (`itens.map((item) => ...)`) são seguidos até o objeto do método (`itens`).
 - **Recursões e cadeias longas são cortadas** e marcadas com `cut`: `cycle` quando a função reaparece no mesmo ramo, `depth` depois de `MAX_DEPTH` níveis.
-- **Num projeto em disco, o arquivo clicado é relido a cada rastro**, porque o dev continua editando.
+- **Num projeto em disco, o arquivo clicado é relido a cada rastro**, porque o dev continua editando. Os outros arquivos são relidos quando o plugin de build avisa que mudaram (`invalidate`).
 
 ## Limites conhecidos
 
 - O setter do `useState` não é seguido: quem muda o estado só aparece em runtime.
 - Um hook customizado desestruturado aparece inteiro, não só a propriedade usada.
-- Os outros arquivos do projeto não são relidos a cada rastro; o plugin de build vai invalidá-los quando o Vite avisar de uma mudança.
 - Chamadas dinâmicas (`handlers[tipo]()`) aparecem como `unresolved`: melhor mostrar a dúvida do que errar com confiança.
