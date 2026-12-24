@@ -18,11 +18,11 @@ R$ 1.250,00
       └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, following props up to the parent component that passed them, and a React example app lets you try it. Next: webpack support. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), the plugin for Vite and webpack serves its traces from the dev server, the DevTools extension shows them in the Elements panel, following props up to the parent component that passed them, and a React example app lets you try it. See what comes next in the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How it works
 
-1. A build plugin (Vite first, then webpack, through unplugin) tags each JSX element with its source position, in development only.
+1. A build plugin (Vite or webpack, through unplugin) tags each JSX element with its source position, in development only.
 2. A DevTools extension adds a **Rastro** pane to the Elements panel. When you select an element, it asks the dev server for the trail.
 3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. When the value comes from a prop, the extension finds the parent in React's component tree in the page, and the trail continues where the parent passed it.
 
@@ -42,6 +42,8 @@ The repository has a small React store where every value on the screen has a tra
 npm install
 npm run dev --workspace examples/react
 ```
+
+To try it with webpack instead, run `npm run dev:webpack --workspace examples/react`.
 
 Open it at `http://localhost:5173`, load the DevTools extension (below) and select the order total in the Elements panel. The **Rastro** pane shows the chain from `formatPrice(total)` through `useMemo`, `subtotal`, `discountFor` and `shippingFor`.
 
@@ -65,6 +67,21 @@ curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
 JSX must use the automatic runtime in development, the default in Vite and `@vitejs/plugin-react`. The endpoint only answers requests from `localhost`, and production builds carry neither the attribute nor the endpoint. If your app's `tsconfig` is not `tsconfig.app.json` or `tsconfig.json`, pass it with `rastro({ tsconfig: "tsconfig.web.json" })`.
+
+## Using the webpack plugin
+
+```js
+// webpack.config.js
+import rastro from "@rastro/unplugin/webpack";
+
+export default {
+  mode: "development",
+  plugins: [rastro()],
+  // babel-loader or swc-loader, with the automatic JSX runtime in development
+};
+```
+
+Run it with `webpack serve`: the plugin adds the endpoint to `devServer.setupMiddlewares` and keeps the middlewares you already have. With Babel 8, turn on `developmentSourceSelf: true` in `@babel/preset-react`, or Babel won't pass the source position to React. If you start `webpack-dev-server` from Node, pass it `compiler.options.devServer`. Next.js is not supported: it doesn't use `webpack-dev-server`, and it runs Turbopack in development.
 
 ## Loading the DevTools extension
 

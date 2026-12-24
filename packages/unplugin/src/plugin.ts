@@ -1,7 +1,8 @@
-import { createUnplugin, type UnpluginFactory, type UnpluginOptions } from "unplugin";
+import { createUnplugin, type UnpluginFactory, type UnpluginOptions, type WebpackCompiler } from "unplugin";
+import { exactRegex } from "unplugin/utils/filter";
 import type { Plugin as VitePlugin } from "vite";
-import { createTraceMiddleware } from "./endpoint.js";
-import { loadJsxSource, resolveJsxRuntime } from "./jsx-source.js";
+import { createTraceMiddleware, type Middleware } from "./endpoint.js";
+import { JSX_DEV_RUNTIME, JSX_SOURCE_MODULE, loadJsxSource, resolveJsxRuntime } from "./jsx-source.js";
 import { markJsx, type Marked } from "./mark.js";
 import { relativeToRoot } from "./paths.js";
 import { createSession, type RastroOptions, type Session } from "./session.js";
@@ -22,17 +23,48 @@ function runtimePlugin(session: Session): UnpluginOptions {
         name: "rastro",
         // Antes do resolvedor do bundler, que mandaria o import do JSX direto para o React.
         enforce: "pre",
-        resolveId: (id, importer) => resolveJsxRuntime(id, importer),
-        load: (id) => loadJsxSource(id),
+        // Só os ids do runtime: no webpack, um `load` sem filtro passaria por todo módulo, inclusive o CSS.
+        resolveId: { filter: { id: exactRegex(JSX_DEV_RUNTIME) }, handler: (id, importer) => resolveJsxRuntime(id, importer) },
+        load: { filter: { id: exactRegex(JSX_SOURCE_MODULE) }, handler: (id) => loadJsxSource(id) },
         watchChange: (id) => session.invalidate(id),
-        vite: {
-            ...DEV_SERVER_ONLY,
-            configResolved: (config) => session.useRoot(config.root),
-            configureServer: (server) => {
-                server.middlewares.use(createTraceMiddleware(session));
-            },
+        vite: viteServer(session),
+        webpack: webpackServer(session),
+    };
+}
+
+// Em cada bundler, a raiz do projeto e o endpoint no dev server.
+function viteServer(session: Session): Partial<VitePlugin> {
+    return {
+        ...DEV_SERVER_ONLY,
+        configResolved: (config) => session.useRoot(config.root),
+        configureServer: (server) => {
+            server.middlewares.use(createTraceMiddleware(session));
         },
     };
+}
+
+function webpackServer(session: Session): (compiler: WebpackCompiler) => void {
+    return (compiler) => {
+        session.useRoot(compiler.context);
+        addToDevServer(compiler, createTraceMiddleware(session));
+    };
+}
+
+type SetupMiddlewares = (middlewares: unknown[], devServer: unknown) => unknown[];
+
+/**
+ * O `webpack serve` monta o dev server com as opções da configuração depois de aplicar os plugins, e é por elas que
+ * o endpoint entra, sem tirar os middlewares que o app já tinha. Quem cria o dev server pela API do Node, com outras
+ * opções, precisa passar as da configuração.
+ */
+function addToDevServer(compiler: WebpackCompiler, middleware: Middleware): void {
+    const devServer = compiler.options.devServer ?? {};
+    if (devServer === false) return;
+    const previous = devServer["setupMiddlewares"] as SetupMiddlewares | undefined;
+    // Na frente dos outros: o fallback de um SPA para o index.html responderia também ao caminho do endpoint.
+    const setupMiddlewares: SetupMiddlewares = (middlewares, server) => [middleware, ...(previous?.(middlewares, server) ?? middlewares)];
+    // Pelo `Object.assign`, porque o tipo da opção muda quando o app importa os tipos do webpack-dev-server.
+    compiler.options.devServer = Object.assign(devServer, { setupMiddlewares });
 }
 
 function markPlugin(session: Session): UnpluginOptions {

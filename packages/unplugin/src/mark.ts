@@ -20,8 +20,8 @@ export interface Marked {
 const PROPS_ARGUMENT = 1;
 const SOURCE_ARGUMENT = 4;
 
-/** Onde a marcação acrescenta o atributo: logo depois da abertura do objeto de props. */
-interface Mark {
+/** Um texto que a marcação acrescenta ao código. */
+interface Insertion {
     readonly offset: number;
     readonly text: string;
 }
@@ -32,30 +32,35 @@ interface Mark {
  * os componentes, contada no código que o dev escreveu.
  */
 export function markJsx(input: MarkInput): Marked | undefined {
-    const marks = marksOf(input);
-    if (marks.length === 0) return undefined;
+    const insertions = insertionsOf(input);
+    if (insertions.length === 0) return undefined;
     const output = new MagicString(input.code);
-    for (const mark of marks) output.appendRight(mark.offset, mark.text);
+    for (const insertion of insertions) output.appendLeft(insertion.offset, insertion.text);
     return { code: output.toString(), map: output.generateMap({ hires: true, source: input.fileName, includeContent: true }) };
 }
 
-function marksOf(input: MarkInput): readonly Mark[] {
+function insertionsOf(input: MarkInput): readonly Insertion[] {
     const sourceFile = ts.createSourceFile(input.fileName, input.code, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
-    return findIntrinsicCalls(sourceFile).map((call) => markOf(sourceFile, call, input.relativePath));
+    return findIntrinsicCalls(sourceFile).flatMap((call) => markOf(sourceFile, call, input.relativePath));
 }
 
 /** Uma chamada ao `jsxDEV` de um elemento HTML, com as props e a posição que o compilador escreveu. */
 interface IntrinsicCall {
-    readonly props: ts.ObjectLiteralExpression;
+    readonly props: ts.Expression;
     readonly line: number;
     readonly column: number;
 }
 
-// O atributo vem antes das outras props, para que um spread do código possa substituí-lo.
-function markOf(sourceFile: ts.SourceFile, call: IntrinsicCall, relativePath: string): Mark {
+/**
+ * O atributo vem antes das outras props, para que um spread do código possa substituí-lo. Quando o compilador monta
+ * as props com uma chamada, como o `_objectSpread` do Babel para navegadores antigos, a chamada vira um spread.
+ */
+function markOf(sourceFile: ts.SourceFile, call: IntrinsicCall, relativePath: string): readonly Insertion[] {
     const location: SourceLocation = { file: relativePath, line: call.line, column: call.column };
-    const text = ` ${JSON.stringify(SOURCE_ATTRIBUTE)}: ${JSON.stringify(formatSource(location))},`;
-    return { offset: call.props.getStart(sourceFile) + 1, text };
+    const attribute = `${JSON.stringify(SOURCE_ATTRIBUTE)}: ${JSON.stringify(formatSource(location))},`;
+    const start = call.props.getStart(sourceFile);
+    if (ts.isObjectLiteralExpression(call.props)) return [{ offset: start + 1, text: ` ${attribute}` }];
+    return [{ offset: start, text: `{ ${attribute} ...` }, { offset: call.props.getEnd(), text: " }" }];
 }
 
 // Pela forma, e não pelo nome: cada compilador chama o `jsxDEV` por um nome seu (`_jsxDEV`, `_runtime.jsxDEV`).
@@ -76,9 +81,8 @@ function intrinsicCall(node: ts.CallExpression): IntrinsicCall | undefined {
     const props = node.arguments[PROPS_ARGUMENT];
     const source = node.arguments[SOURCE_ARGUMENT];
     if (type === undefined || !ts.isStringLiteral(type) || !/^[a-z]/.test(type.text)) return undefined;
-    if (props === undefined || !ts.isObjectLiteralExpression(props)) return undefined;
     const position = source === undefined ? undefined : positionOf(source);
-    return position === undefined ? undefined : { props, ...position };
+    return props === undefined || position === undefined ? undefined : { props, ...position };
 }
 
 /** A posição do objeto `{ fileName, lineNumber, columnNumber }` que o compilador passa ao `jsxDEV`. */

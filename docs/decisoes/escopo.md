@@ -23,3 +23,4 @@ Ficam aqui até virarem uma etapa do roteiro.
 - Um servidor MCP, para agentes de IA perguntarem a origem de um valor.
 - Uma extensão do VS Code: o clique num passo abre o editor e, nele, um painel com o mapa das funções e de onde cada uma está. Muda a dinâmica do projeto, que hoje mostra o rastro no DevTools.
 - Trocar o parser por um em Rust (oxc) se a análise ficar lenta em projetos grandes.
+- O Next.js, que não usa o `webpack-dev-server` e, em desenvolvimento, usa o Turbopack: o endpoint precisaria de outro caminho até o servidor dele.

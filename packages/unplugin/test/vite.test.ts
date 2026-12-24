@@ -1,23 +1,13 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import type { Server } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { build, createServer, type InlineConfig, type Rolldown, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { JSX_DEV_RUNTIME, JSX_SOURCE_MODULE } from "../src/jsx-source.js";
 import { USAGES_GLOBAL } from "../src/protocol.js";
 import rastro from "../src/vite.js";
+import { copyFixture } from "./support/fixture.js";
 import { get, traceUrl, withProp } from "./support/http.js";
-
-const FIXTURE = fileURLToPath(new URL("./fixtures/app", import.meta.url));
-
-// Uma cópia por execução, porque um dos testes edita o projeto.
-function copyFixture(): string {
-    const root = mkdtempSync(path.join(tmpdir(), "rastro-vite-"));
-    cpSync(FIXTURE, root, { recursive: true });
-    return root;
-}
 
 // O runtime automático, o do plugin do React: o JSX vira chamadas ao `jsxDEV`, com a posição de cada elemento.
 function config(root: string): InlineConfig {

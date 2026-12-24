@@ -2,23 +2,61 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import type { OriginNode, SourceLocation, TraceResult } from "@rastro/core";
-import { createServer, type ViteDevServer } from "vite";
-import config from "../../vite.config.js";
+import { createServer } from "vite";
+import webpack from "webpack";
+import WebpackDevServer, { type Configuration as DevServerOptions } from "webpack-dev-server";
+import viteConfig from "../../vite.config.js";
+import webpackConfig from "../../webpack.config.js";
 
 export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-/** O dev server do exemplo, com a configuração dele, numa porta livre. */
-export async function startDevServer(): Promise<{ readonly server: ViteDevServer; readonly origin: string }> {
+/** Um dev server da loja, com a configuração dela, numa porta livre. */
+export interface DevServer {
+    readonly origin: string;
+    /** O código que o dev server manda ao navegador com o arquivo. */
+    readonly codeOf: (file: string) => Promise<string>;
+    readonly close: () => Promise<void>;
+}
+
+export interface Bundler {
+    readonly name: string;
+    readonly start: () => Promise<DevServer>;
+}
+
+export const VITE: Bundler = { name: "Vite", start: startVite };
+export const WEBPACK: Bundler = { name: "webpack", start: startWebpack };
+
+async function startVite(): Promise<DevServer> {
     const server = await createServer({
-        ...config,
+        ...viteConfig,
         root: ROOT,
         configFile: false,
         logLevel: "silent",
         server: { host: "127.0.0.1", port: 0, ws: false },
     });
     await server.listen();
-    const address = server.httpServer?.address() as AddressInfo;
-    return { server, origin: `http://127.0.0.1:${address.port}` };
+    const origin = originOf(server.httpServer?.address());
+    return { origin, codeOf: (file) => textOf(new URL(file, `${origin}/`)), close: () => server.close() };
+}
+
+// Sem o eval do source map, para que o código saia como texto, e sem o cliente do HMR, que os testes não usam.
+async function startWebpack(): Promise<DevServer> {
+    const devServer: DevServerOptions = { ...webpackConfig.devServer, host: "127.0.0.1", port: "auto", hot: false, liveReload: false, client: false };
+    const compiler = webpack({ ...webpackConfig, devtool: false, stats: "none", infrastructureLogging: { level: "error" }, devServer });
+    // Como o `webpack serve`: as opções do dev server são lidas depois que os plugins foram aplicados.
+    const server = new WebpackDevServer(compiler.options.devServer as DevServerOptions, compiler);
+    await server.start();
+    const origin = originOf(server.server?.address());
+    // Um bundle só, com todos os arquivos da loja.
+    return { origin, codeOf: () => textOf(new URL("main.js", `${origin}/`)), close: () => server.stop() };
+}
+
+function originOf(address: string | AddressInfo | null | undefined): string {
+    return `http://127.0.0.1:${(address as AddressInfo).port}`;
+}
+
+async function textOf(url: URL): Promise<string> {
+    return (await fetch(url)).text();
 }
 
 /** A posição da primeira ocorrência de um trecho no arquivo, como o plugin a escreveria no atributo. */
