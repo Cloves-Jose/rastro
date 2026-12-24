@@ -1,7 +1,8 @@
 import { Node, SyntaxKind, type CallExpression } from "ts-morph";
-import { expandOrigin, type TraceContext } from "./context.js";
+import { expandOrigin, type OriginSeed, type TraceContext } from "./context.js";
 import { resolveDeclaration, type Declaration } from "./declaration.js";
 import { dedupe } from "./dedupe.js";
+import { returnedValues, type FunctionLike } from "./function-node.js";
 import { locate } from "./location.js";
 import type { OriginNode } from "./origin.js";
 
@@ -9,8 +10,11 @@ import type { OriginNode } from "./origin.js";
 interface FunctionTarget {
     readonly name: string;
     readonly anchor: Node;
-    readonly body: Node;
+    readonly body: FunctionLike;
 }
+
+/** As origens de um valor que a função devolve. */
+export type ReturnTracer = (value: Node, context: TraceContext) => readonly OriginNode[];
 
 const ANONYMOUS = "(anonymous)";
 
@@ -27,6 +31,18 @@ export function functionOriginOf(declaration: Node, context: TraceContext): read
     return [functionOrigin(target, context)];
 }
 
+/**
+ * A função do projeto que uma chamada executa, com o que `traceReturn` encontra em cada valor devolvido, em vez de
+ * tudo o que ela consome; `undefined` quando a função não é do projeto.
+ */
+export function traceReturns(call: CallExpression, context: TraceContext, traceReturn: ReturnTracer): OriginNode | undefined {
+    const target = calledTarget(call);
+    if (target === undefined) return undefined;
+    return expandOrigin(seedOf(target), context, (inner) =>
+        dedupe(returnedValues(target.body).flatMap((value) => traceReturn(value, inner))),
+    );
+}
+
 export function isFunctionDeclaration(declaration: Node): boolean {
     return functionTargetOf(declaration) !== undefined;
 }
@@ -35,6 +51,12 @@ function calleeName(call: CallExpression): Node {
     const callee = call.getExpression();
     if (Node.isPropertyAccessExpression(callee)) return callee.getNameNode();
     return callee;
+}
+
+function calledTarget(call: CallExpression): FunctionTarget | undefined {
+    const declaration = resolveDeclaration(calleeName(call));
+    if (declaration.kind !== "project") return undefined;
+    return functionTargetOf(declaration.node);
 }
 
 function originsOfCallee(declaration: Declaration, call: CallExpression, context: TraceContext): readonly OriginNode[] {
@@ -71,9 +93,11 @@ function variableFunctionTarget(declaration: Node & { getName(): string; getInit
 }
 
 function functionOrigin(target: FunctionTarget, context: TraceContext): OriginNode {
-    return expandOrigin({ kind: "function", name: target.name, node: target.anchor }, context, (inner) =>
-        dependencies(target.body, inner),
-    );
+    return expandOrigin(seedOf(target), context, (inner) => dependencies(target.body, inner));
+}
+
+function seedOf(target: FunctionTarget): OriginSeed {
+    return { kind: "function", name: target.name, node: target.anchor };
 }
 
 /** O que uma função consome: as funções que ela chama, em qualquer ponto do corpo. */

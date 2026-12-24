@@ -15,6 +15,10 @@ Cada etapa termina com `npm run check` verde e algo que se possa demonstrar.
 - [x] **6. Posições de uma fonte só**: a marcação do JSX e a posição que o compilador passa ao React saem do mesmo código, sem compensação de coluna ([runtime](decisoes/runtime.md#a-coluna-do-compilador)).
 - [x] **7. webpack**: o unplugin marca o JSX e serve o endpoint também no dev server do webpack.
 
+## v0.3: análise mais funda
+
+- [x] **8. A propriedade lida**: em `const { total } = useCarrinho()` ou `carrinho.total`, o rastro segue só o que a função devolve em `total`, e não tudo o que ela chama ([análise estática](decisoes/analise-estatica.md)).
+
 ## Depois
 
 Registradas em [escopo](decisoes/escopo.md): estado global (Redux, Zustand, React Query), o caminho até a requisição HTTP, um painel próprio no DevTools, um servidor MCP para agentes de IA, uma extensão do VS Code com o mapa das funções e o Next.js.

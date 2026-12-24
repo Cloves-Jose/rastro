@@ -34,6 +34,19 @@ export const App = () => <p>{numero}</p>;
         ));
     });
 
+    test("abreviadas num objeto, seguem até a própria declaração", () => {
+        const source = `const preco = 10;
+const item = { preco };
+export const App = () => <p>{JSON.stringify(item)}</p>;
+`;
+
+        expect(trace(source, "{JSON")).toBe(lines(
+            "expression {JSON.stringify(item)} @src/App.tsx:3",
+            "  variable item @src/App.tsx:2",
+            "    variable preco @src/App.tsx:1",
+        ));
+    });
+
     test("citadas duas vezes na mesma expressão, aparecem uma vez", () => {
         const source = `const lado = 3;
 export const App = () => <p>{lado * lado}</p>;

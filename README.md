@@ -24,7 +24,7 @@ R$ 1.250,00
 
 1. A build plugin (Vite or webpack, through unplugin) tags each JSX element with its source position, in development only.
 2. A DevTools extension adds a **Rastro** pane to the Elements panel. When you select an element, it asks the dev server for the trail.
-3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. When the value comes from a prop, the extension finds the parent in React's component tree in the page, and the trail continues where the parent passed it.
+3. The core follows the value statically, with the TypeScript compiler: variables, imports, function calls and what each function calls in turn. When only a property is read, as in `const { total } = useCart()`, the trail follows only what the function returns in it. When the value comes from a prop, the extension finds the parent in React's component tree in the page, and the trail continues where the parent passed it.
 
 ## Packages
 

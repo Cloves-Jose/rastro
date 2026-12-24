@@ -10,7 +10,8 @@ export interface SourceLocation {
 /**
  * - `expression`: a expressão `{...}` do JSX que foi clicada; a raiz de cada rastro.
  * - `variable`: uma variável local ou importada, seguida até o valor que a inicializa.
- * - `function`: uma função do projeto; os filhos são as funções que ela consome.
+ * - `function`: uma função do projeto; os filhos são as funções que ela consome ou, quando só uma propriedade do que
+ *   ela devolve é lida (`const { total } = useCarrinho()`), as origens dessa propriedade.
  * - `state`: um estado (`useState`); os filhos são o valor inicial.
  * - `prop`: uma prop do componente; a origem está no componente pai e só se resolve em runtime.
  * - `external`: uma função ou um valor de um pacote do node_modules.

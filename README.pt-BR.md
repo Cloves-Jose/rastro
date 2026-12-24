@@ -24,7 +24,7 @@ R$ 1.250,00
 
 1. Um plugin de build (Vite ou webpack, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
 2. Uma extensão do DevTools adiciona uma barra **Rastro** na aba Elements. Ao selecionar um elemento, ela pede o rastro ao dev server.
-3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. Quando o valor vem de uma prop, a extensão acha o pai na árvore de componentes do React na página, e o rastro continua onde o pai a passou.
+3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. Quando só uma propriedade é lida, como em `const { total } = useCarrinho()`, o rastro segue só o que a função devolve nela. Quando o valor vem de uma prop, a extensão acha o pai na árvore de componentes do React na página, e o rastro continua onde o pai a passou.
 
 ## Pacotes
 

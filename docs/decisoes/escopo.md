@@ -18,7 +18,7 @@ Ficam aqui até virarem uma etapa do roteiro.
 
 - Estado global: Redux, Zustand, Context e React Query, instrumentando quem escreve o valor.
 - Seguir o valor até a requisição HTTP que o trouxe e, com OpenTelemetry, até o back-end.
-- Desestruturação de hooks customizados (`const { total } = useCarrinho()`) indo direto ao `return` do hook, em vez do hook inteiro.
+- Ligar o parâmetro de uma função ao argumento da chamada, para o rastro seguir `base` em `useDobro(base)` dentro da função.
 - Um painel próprio no DevTools, com a árvore inteira, busca e histórico.
 - Um servidor MCP, para agentes de IA perguntarem a origem de um valor.
 - Uma extensão do VS Code: o clique num passo abre o editor e, nele, um painel com o mapa das funções e de onde cada uma está. Muda a dinâmica do projeto, que hoje mostra o rastro no DevTools.

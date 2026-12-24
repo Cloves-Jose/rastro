@@ -88,17 +88,15 @@ const CASES: readonly { readonly name: string; readonly file: string; readonly e
         ),
     },
     {
-        name: "o contador do carrinho: hook desestruturado aparece inteiro",
+        name: "o contador do carrinho: só a propriedade que o hook devolve",
         file: "src/app.tsx",
         element: `<span className="cart-count">`,
         trail: lines(
             "expression {count} @src/app.tsx:12",
             "  variable count @src/app.tsx:7",
             "    function useCart() @src/cart/use-cart.ts:12",
-            "      external useState() (react)",
-            "      external useCallback() (react)",
-            "      function withOneMore() @src/cart/use-cart.ts:19",
             "      function itemCount() @src/lib/pricing.ts:16",
+            "      state lines @src/cart/use-cart.ts:13",
         ),
     },
 ];

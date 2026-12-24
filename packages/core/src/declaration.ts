@@ -1,4 +1,4 @@
-import type { Node, SourceFile, Symbol as MorphSymbol } from "ts-morph";
+import { Node, type SourceFile, type Symbol as MorphSymbol } from "ts-morph";
 
 /**
  * Onde um nome foi declarado:
@@ -18,9 +18,16 @@ const STANDARD_LIBRARY = "/node_modules/typescript/lib/";
 const TYPES_SCOPE = "@types/";
 
 export function resolveDeclaration(name: Node): Declaration {
-    const declaration = targetOf(name.getSymbol())?.getDeclarations()[0];
+    const declaration = targetOf(symbolOf(name))?.getDeclarations()[0];
     if (declaration === undefined) return { kind: "unknown" };
     return classify(declaration);
+}
+
+// Em `{ preco }`, o símbolo do nome é a propriedade; o valor é a variável `preco`.
+function symbolOf(name: Node): MorphSymbol | undefined {
+    const shorthand = name.getParent();
+    if (Node.isShorthandPropertyAssignment(shorthand) && shorthand.getNameNode() === name) return shorthand.getValueSymbol();
+    return name.getSymbol();
 }
 
 function targetOf(symbol: MorphSymbol | undefined): MorphSymbol | undefined {

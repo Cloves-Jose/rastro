@@ -1,6 +1,6 @@
 import { Node, Project, ts, type SourceFile } from "ts-morph";
 import type { TraceContext } from "./context.js";
-import { traceExpression } from "./expression.js";
+import { traceExpression, tracePath } from "./expression.js";
 import { findJsxExpressions, findPropValues, type JsxLookup } from "./jsx.js";
 import { locate, normalizeRoot, resolveFile } from "./location.js";
 import type { OriginNode, SourceLocation, TraceResult } from "./origin.js";
@@ -103,7 +103,7 @@ function offsetAt(sourceFile: SourceFile, position: SourceLocation): Offset {
 }
 
 function contextFor(root: string, component: TraceContext["component"]): TraceContext {
-    const base: TraceContext = { root, path: new Set<Node>(), traceExpression };
+    const base: TraceContext = { root, path: new Set<Node>(), traceExpression, tracePath };
     return component === undefined ? base : { ...base, component };
 }
 
