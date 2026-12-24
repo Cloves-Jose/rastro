@@ -1,6 +1,6 @@
-import { Node, SyntaxKind, type CallExpression } from "ts-morph";
+import { Node, type CallExpression } from "ts-morph";
 import { resolveDeclaration } from "./declaration.js";
-import { isFunctionNode } from "./function-node.js";
+import { returnedValues } from "./function-node.js";
 
 // Os hooks do React que mudam o caminho do valor. Os demais são tratados como qualquer função externa.
 const REACT_MODULE = "react";
@@ -36,17 +36,4 @@ function hookName(call: CallExpression): Node {
     const callee = call.getExpression();
     if (Node.isPropertyAccessExpression(callee)) return callee.getNameNode();
     return callee;
-}
-
-function returnedValues(callback: Node & { getBody(): Node }): readonly Node[] {
-    const body = callback.getBody();
-    if (!Node.isBlock(body)) return [body];
-    return body
-        .getDescendantsOfKind(SyntaxKind.ReturnStatement)
-        .filter((statement) => ownerFunction(statement) === callback)
-        .flatMap((statement) => statement.getExpression() ?? []);
-}
-
-function ownerFunction(node: Node): Node | undefined {
-    return node.getFirstAncestor(isFunctionNode);
 }

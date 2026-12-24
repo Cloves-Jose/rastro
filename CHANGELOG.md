@@ -22,11 +22,13 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Changed
 
+- `@rastro/core`: reading a property follows only that property. In `const { total } = useCart()`, `cart.total` or `useCart().total`, the function shows what its `return` puts in `total` instead of everything it calls. The same goes for object and array literals, intermediate variables, nested and array destructuring and default values. When the property cannot be found, such as one that may come from a spread, the trail shows the whole value as before.
 - `@rastro/unplugin`: HTML elements are tagged after the JSX compiler, from the position it passes to React, so the attribute and the parent's position always come from the same count. JSX must use the automatic runtime in development, the default in Vite; the classic runtime (`React.createElement`) is no longer tagged.
 - `@rastro/core`: a prop is named the way the parent passes it: `props.price` and `{ price: p }` now show `prop price` instead of `props` and `p`.
 
 ### Fixed
 
+- `@rastro/core`: a shorthand property (`{ price }`) is followed to the variable it refers to, instead of stopping at the property.
 - `@rastro/unplugin`: HTML elements whose props the compiler builds with a call, such as Babel's `_objectSpread` for older browsers, are tagged too.
 - `@rastro/unplugin`: on a line with an HTML element before a component, the parent's position points to the right column even when the file on disk is not what the browser runs, such as after a save with a syntax error.
 - `@rastro/extension`: after the page re-renders, the parent of a prop is the one from the current render. Before, an element that React updated in place could show the parent's position from the previous render, such as the old line after an edit.

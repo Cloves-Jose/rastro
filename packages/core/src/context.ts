@@ -2,8 +2,10 @@ import type { Node } from "ts-morph";
 import { MAX_DEPTH } from "./limits.js";
 import { locate } from "./location.js";
 import type { OriginCut, OriginKind, OriginNode } from "./origin.js";
+import type { PropertyPath } from "./property-path.js";
 
 export type ExpressionTracer = (node: Node, context: TraceContext) => readonly OriginNode[];
+export type PathTracer = (node: Node, path: PropertyPath, context: TraceContext) => readonly OriginNode[];
 
 export interface TraceContext {
     readonly root: string;
@@ -13,6 +15,7 @@ export interface TraceContext {
     readonly path: ReadonlySet<Node>;
     // Injetado para os módulos de identificadores e chamadas não importarem o de expressões, o que formaria um ciclo.
     readonly traceExpression: ExpressionTracer;
+    readonly tracePath: PathTracer;
 }
 
 /** O que se sabe de um nó antes de expandir os filhos dele. */
