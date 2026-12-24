@@ -18,7 +18,7 @@ R$ 1.250,00
       └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é tirar todas as posições do mesmo código; depois, o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
 
 ## Como funciona
 
@@ -64,7 +64,7 @@ Em desenvolvimento, cada elemento HTML do JSX leva a sua posição, como `data-r
 curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
-O endpoint só responde a pedidos de `localhost`, e o build de produção não leva nem o atributo nem o endpoint. Se o `tsconfig` do app não for `tsconfig.app.json` nem `tsconfig.json`, informe com `rastro({ tsconfig: "tsconfig.web.json" })`.
+O JSX precisa usar o runtime automático em desenvolvimento, o padrão do Vite e do `@vitejs/plugin-react`. O endpoint só responde a pedidos de `localhost`, e o build de produção não leva nem o atributo nem o endpoint. Se o `tsconfig` do app não for `tsconfig.app.json` nem `tsconfig.json`, informe com `rastro({ tsconfig: "tsconfig.web.json" })`.
 
 ## Carregando a extensão do DevTools
 

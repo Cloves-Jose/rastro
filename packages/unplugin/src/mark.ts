@@ -4,8 +4,8 @@ import { ts } from "ts-morph";
 import { formatSource, SOURCE_ATTRIBUTE } from "./protocol.js";
 
 export interface MarkInput {
+    /** O código depois do compilador do JSX, com o runtime automático de desenvolvimento. */
     readonly code: string;
-    /** O caminho absoluto, que define se o arquivo é `.tsx` ou `.jsx`. */
     readonly fileName: string;
     /** O caminho relativo à raiz do projeto, que vai no atributo. */
     readonly relativePath: string;
@@ -16,69 +16,80 @@ export interface Marked {
     readonly map: SourceMap;
 }
 
-/** Onde a marcação acrescenta o atributo: logo depois do nome da tag, com linha e coluna do código original. */
+/** Os argumentos do `jsxDEV`: tipo, props, key, se os filhos são estáticos e a posição no código. */
+const PROPS_ARGUMENT = 1;
+const SOURCE_ARGUMENT = 4;
+
+/** Onde a marcação acrescenta o atributo: logo depois da abertura do objeto de props. */
 interface Mark {
     readonly offset: number;
-    readonly line: number;
-    readonly column: number;
     readonly text: string;
 }
 
-/** Acrescenta a posição no código a cada elemento HTML do JSX; `undefined` quando não há nenhum. */
+/**
+ * Acrescenta a posição no código a cada elemento HTML que o compilador do JSX criou; `undefined` quando não há
+ * nenhum. A posição é a que o próprio compilador passa ao `jsxDEV`: a mesma que o runtime do Rastro guarda para
+ * os componentes, contada no código que o dev escreveu.
+ */
 export function markJsx(input: MarkInput): Marked | undefined {
     const marks = marksOf(input);
     if (marks.length === 0) return undefined;
     const output = new MagicString(input.code);
-    for (const mark of marks) output.appendLeft(mark.offset, mark.text);
+    for (const mark of marks) output.appendRight(mark.offset, mark.text);
     return { code: output.toString(), map: output.generateMap({ hires: true, source: input.fileName, includeContent: true }) };
 }
 
-/**
- * O compilador do JSX recebe o código já marcado: numa linha com um elemento HTML antes, a coluna que ele passa
- * ao `jsxDEV` anda para a direita. A marcação não acrescenta linhas, então basta descontar o texto dela na linha.
- */
-export function originalPosition(input: MarkInput, position: SourceLocation): SourceLocation {
-    let shift = 0;
-    for (const mark of marksOf(input).filter((candidate) => candidate.line === position.line)) {
-        if (position.column < mark.column + shift) break;
-        shift += mark.text.length;
-    }
-    return { ...position, column: position.column - shift };
-}
-
-// As marcas saem na ordem do código, que é a ordem em que deslocam as colunas.
 function marksOf(input: MarkInput): readonly Mark[] {
-    const sourceFile = ts.createSourceFile(input.fileName, input.code, ts.ScriptTarget.Latest);
-    return findIntrinsicOpenings(sourceFile).map((opening) => markOf(sourceFile, opening, input.relativePath));
+    const sourceFile = ts.createSourceFile(input.fileName, input.code, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
+    return findIntrinsicCalls(sourceFile).map((call) => markOf(sourceFile, call, input.relativePath));
 }
 
-function markOf(sourceFile: ts.SourceFile, opening: Opening, relativePath: string): Mark {
-    const offset = opening.tagName.getEnd();
-    const { line, character } = sourceFile.getLineAndCharacterOfPosition(offset);
-    const text = ` ${SOURCE_ATTRIBUTE}={${JSON.stringify(sourceOf(sourceFile, opening, relativePath))}}`;
-    return { offset, line: line + 1, column: character + 1, text };
+/** Uma chamada ao `jsxDEV` de um elemento HTML, com as props e a posição que o compilador escreveu. */
+interface IntrinsicCall {
+    readonly props: ts.ObjectLiteralExpression;
+    readonly line: number;
+    readonly column: number;
 }
 
-type Opening = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
+// O atributo vem antes das outras props, para que um spread do código possa substituí-lo.
+function markOf(sourceFile: ts.SourceFile, call: IntrinsicCall, relativePath: string): Mark {
+    const location: SourceLocation = { file: relativePath, line: call.line, column: call.column };
+    const text = ` ${JSON.stringify(SOURCE_ATTRIBUTE)}: ${JSON.stringify(formatSource(location))},`;
+    return { offset: call.props.getStart(sourceFile) + 1, text };
+}
 
-function findIntrinsicOpenings(sourceFile: ts.SourceFile): readonly Opening[] {
-    const found: Opening[] = [];
+// Pela forma, e não pelo nome: cada compilador chama o `jsxDEV` por um nome seu (`_jsxDEV`, `_runtime.jsxDEV`).
+function findIntrinsicCalls(sourceFile: ts.SourceFile): readonly IntrinsicCall[] {
+    const found: IntrinsicCall[] = [];
     const visit = (node: ts.Node): void => {
-        if (isIntrinsicOpening(node)) found.push(node);
+        const call = ts.isCallExpression(node) ? intrinsicCall(node) : undefined;
+        if (call !== undefined) found.push(call);
         ts.forEachChild(node, visit);
     };
     visit(sourceFile);
     return found;
 }
 
-// Só elementos HTML: um componente não necessariamente repassa a prop até o DOM.
-function isIntrinsicOpening(node: ts.Node): node is Opening {
-    if (!ts.isJsxOpeningElement(node) && !ts.isJsxSelfClosingElement(node)) return false;
-    return ts.isIdentifier(node.tagName) && /^[a-z]/.test(node.tagName.text);
+// Só elementos HTML, cujo tipo é o nome da tag: um componente não necessariamente repassa a prop até o DOM.
+function intrinsicCall(node: ts.CallExpression): IntrinsicCall | undefined {
+    const [type] = node.arguments;
+    const props = node.arguments[PROPS_ARGUMENT];
+    const source = node.arguments[SOURCE_ARGUMENT];
+    if (type === undefined || !ts.isStringLiteral(type) || !/^[a-z]/.test(type.text)) return undefined;
+    if (props === undefined || !ts.isObjectLiteralExpression(props)) return undefined;
+    const position = source === undefined ? undefined : positionOf(source);
+    return position === undefined ? undefined : { props, ...position };
 }
 
-// Sem os ponteiros para o pai, que o parser não monta por padrão, o nó não sabe o próprio arquivo.
-function sourceOf(sourceFile: ts.SourceFile, opening: Opening, relativePath: string): string {
-    const { line, character } = sourceFile.getLineAndCharacterOfPosition(opening.getStart(sourceFile));
-    return formatSource({ file: relativePath, line: line + 1, column: character + 1 });
+/** A posição do objeto `{ fileName, lineNumber, columnNumber }` que o compilador passa ao `jsxDEV`. */
+function positionOf(source: ts.Expression): Pick<IntrinsicCall, "line" | "column"> | undefined {
+    if (!ts.isObjectLiteralExpression(source)) return undefined;
+    const line = numberProperty(source, "lineNumber");
+    const column = numberProperty(source, "columnNumber");
+    return line === undefined || column === undefined ? undefined : { line, column };
+}
+
+function numberProperty(object: ts.ObjectLiteralExpression, name: string): number | undefined {
+    const property = object.properties.filter(ts.isPropertyAssignment).find((candidate) => ts.isIdentifier(candidate.name) && candidate.name.text === name);
+    return property !== undefined && ts.isNumericLiteral(property.initializer) ? Number(property.initializer.text) : undefined;
 }

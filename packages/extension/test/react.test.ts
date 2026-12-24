@@ -66,6 +66,10 @@ describe("os componentes acima do elemento selecionado", () => {
         expect(usagesOf(".campo")).toEqual([usage("<Campo rotulo")]);
     });
 
+    test("um componente depois de um elemento HTML na mesma linha também", () => {
+        expect(usagesOf(".nota")).toEqual([usage("<Nota texto")]);
+    });
+
     test("a cadeia para no componente que não veio do JSX do projeto", () => {
         expect(usagesOf("main")).toEqual([]);
     });
@@ -108,11 +112,7 @@ function usagesOf(selector: string): readonly SourceLocation[] | undefined {
     return readSelection(new Function("$0", `return ${SELECTION_SCRIPT};`)(selected) as unknown)?.usages;
 }
 
-/**
- * A posição de um trecho da loja, como o compilador a passa ao `jsxDEV`: o caminho absoluto, com barras normais.
- * Cada componente está no começo da linha, onde a marcação dos elementos HTML não desloca a coluna; o deslocamento
- * é desfeito pelo plugin, que é quem o causa.
- */
+/** A posição de um trecho da loja, como o compilador a passa ao `jsxDEV`: o caminho absoluto, com barras normais. */
 function usage(snippet: string): SourceLocation {
     const text = readFileSync(LOJA, "utf8").replaceAll("\r\n", "\n");
     const before = text.slice(0, text.indexOf(snippet)).split("\n");

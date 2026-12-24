@@ -18,7 +18,7 @@ R$ 1.250,00
       └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, following props up to the parent component that passed them, and a React example app lets you try it. Next: taking every source position from the same code, then webpack support. See the [roadmap](docs/roteiro.md) (in Portuguese).
+> **Status:** early development. The analysis core works for React (JSX/TSX), the Vite plugin serves its traces from the dev server, the DevTools extension shows them in the Elements panel, following props up to the parent component that passed them, and a React example app lets you try it. Next: webpack support. See the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How it works
 
@@ -64,7 +64,7 @@ In development, each HTML element rendered from JSX carries its position, such a
 curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
-The endpoint only answers requests from `localhost`, and production builds carry neither the attribute nor the endpoint. If your app's `tsconfig` is not `tsconfig.app.json` or `tsconfig.json`, pass it with `rastro({ tsconfig: "tsconfig.web.json" })`.
+JSX must use the automatic runtime in development, the default in Vite and `@vitejs/plugin-react`. The endpoint only answers requests from `localhost`, and production builds carry neither the attribute nor the endpoint. If your app's `tsconfig` is not `tsconfig.app.json` or `tsconfig.json`, pass it with `rastro({ tsconfig: "tsconfig.web.json" })`.
 
 ## Loading the DevTools extension
 

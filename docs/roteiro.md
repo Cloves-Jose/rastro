@@ -12,7 +12,7 @@ Cada etapa termina com `npm run check` verde e algo que se possa demonstrar.
 ## v0.2: React completo
 
 - [x] **5. Props em runtime**: a extensão lê a árvore do React na página para saber qual componente pai passou uma prop, e o rastro continua no pai em vez de parar na prop.
-- [ ] **6. Posições de uma fonte só**: a marcação do JSX e a posição que o compilador passa ao React saem do mesmo código, sem a compensação de coluna que o endpoint faz hoje. O problema e os caminhos estão em [runtime](decisoes/runtime.md#problema-em-aberto-a-coluna-do-compilador).
+- [x] **6. Posições de uma fonte só**: a marcação do JSX e a posição que o compilador passa ao React saem do mesmo código, sem compensação de coluna ([runtime](decisoes/runtime.md#a-coluna-do-compilador)).
 - [ ] **7. webpack**: o unplugin marca o JSX e serve o endpoint também no dev server do webpack.
 
 ## Depois
