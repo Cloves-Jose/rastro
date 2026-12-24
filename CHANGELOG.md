@@ -6,7 +6,7 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Added
 
-- Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before. Known issue: right after you save a file, until the change reaches the browser, the parent's position can point to the wrong column on lines that also have an HTML element before the component.
+- Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before.
 - `@rastro/unplugin`: in development, the app's `react/jsx-dev-runtime` goes through a small Rastro runtime that records where each component element was created. It is hidden from stack traces in DevTools and is not part of production builds.
 - `@rastro/unplugin`: `GET /__rastro/trace` accepts `prop=` to trace the value that the element at that position passes to a prop.
 - `@rastro/core`: `Analyzer.traceProp(usage, prop)` traces the value a JSX element passes to a prop: the attribute, the spreads that may override it, or `children`.
@@ -20,10 +20,12 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Changed
 
+- `@rastro/unplugin`: HTML elements are tagged after the JSX compiler, from the position it passes to React, so the attribute and the parent's position always come from the same count. JSX must use the automatic runtime in development, the default in Vite; the classic runtime (`React.createElement`) is no longer tagged.
 - `@rastro/core`: a prop is named the way the parent passes it: `props.price` and `{ price: p }` now show `prop price` instead of `props` and `p`.
 
 ### Fixed
 
+- `@rastro/unplugin`: on a line with an HTML element before a component, the parent's position points to the right column even when the file on disk is not what the browser runs, such as after a save with a syntax error.
 - `@rastro/extension`: after the page re-renders, the parent of a prop is the one from the current render. Before, an element that React updated in place could show the parent's position from the previous render, such as the old line after an edit.
 - `@rastro/core`: props of components written as `function` expressions, such as `memo(function Row({ item }) {...})` or `forwardRef(function Field(props, ref) {...})`, are traced as props instead of disappearing from the trail.
 - `@rastro/core`: `useMemo(function () { return value; })` follows the value it returns, and the `return` of a `function` nested in a `useMemo` callback no longer counts as the memoized value.

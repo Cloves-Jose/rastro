@@ -9,6 +9,7 @@ Uma ferramenta de **desenvolvimento local** que responde, para um valor na tela:
 - **Não roda em produção.** O plugin some do build de produção, e o endpoint do dev server só responde em `localhost`: expor o mapa do código-fonte seria um risco.
 - **Não é um "clique para abrir o arquivo".** Isso já existe (code-inspector-plugin, LocatorJS). O Rastro começa onde essas ferramentas param: no valor, não no componente.
 - **Não cobre outros frameworks.** Vue, Svelte, Solid e Angular ficam para projetos à parte. Levar outro framework para este repositório traria o risco de quebrar o fluxo do React, que já funciona; o que valer a pena compartilhar vai pelo `@rastro/core` como pacote.
+- **Não cobre o runtime clássico do JSX** (`React.createElement`), o de projetos anteriores ao React 17 ou configurados para ele. O Vite, o Next.js e o Create React App usam o automático por padrão, e é dele que vem a posição de cada elemento.
 - **Não é um depurador com viagem no tempo** como o Replay.io. A análise é estática, e o runtime só complementa o que ela não enxerga, como a origem de uma prop.
 
 ## Ideias para depois

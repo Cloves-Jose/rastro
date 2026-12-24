@@ -19,9 +19,9 @@ function copyFixture(): string {
     return root;
 }
 
-// O JSX clássico não importa o React, que não está instalado no projeto de exemplo.
+// O runtime automático, o do plugin do React: o JSX vira chamadas ao `jsxDEV`, com a posição de cada elemento.
 function config(root: string): InlineConfig {
-    return { root, configFile: false, logLevel: "silent", plugins: [rastro()], oxc: { jsx: { runtime: "classic" } } };
+    return { root, configFile: false, logLevel: "silent", plugins: [rastro()], oxc: { jsx: { runtime: "automatic", development: true } } };
 }
 
 describe("no dev server do Vite", () => {
@@ -68,9 +68,7 @@ describe("o JSX de desenvolvimento do React no dev server", () => {
     let server: ViteDevServer;
 
     beforeAll(async () => {
-        // O runtime automático, o do plugin do React: o JSX vira chamadas ao `jsxDEV`, com a posição de cada elemento.
-        const automatic = { ...config(root), oxc: { jsx: { runtime: "automatic", development: true } } } as const;
-        server = await createServer({ ...automatic, server: { host: "127.0.0.1", port: 0, ws: false } });
+        server = await createServer({ ...config(root), server: { host: "127.0.0.1", port: 0, ws: false } });
         await server.listen();
     });
     afterAll(() => server.close());
@@ -112,7 +110,8 @@ describe("no build de produção", () => {
         const root = copyFixture();
         const output = await build({
             ...config(root),
-            build: { write: false, lib: { entry: path.join(root, "src", "Preco.tsx"), formats: ["es"] } },
+            // O React não está instalado no projeto de exemplo.
+            build: { write: false, lib: { entry: path.join(root, "src", "Preco.tsx"), formats: ["es"] }, rolldownOptions: { external: [/^react/] } },
         }) as Rolldown.RolldownOutput[];
 
         const code = output.flatMap((bundle) => bundle.output).map((chunk) => ("code" in chunk ? chunk.code : "")).join("");

@@ -8,6 +8,7 @@ export function Loja() {
             <Painel total={total} />
             <Linha nome="Café" />
             <Campo rotulo="Cupom" />
+            <p>Aviso:</p><Nota texto="Frete grátis" />
         </main>
     );
 }
@@ -22,6 +23,10 @@ function Painel({ total }: { total: number }) {
 
 function Preco({ valor }: { valor: number }) {
     return <p className="preco">{valor}</p>;
+}
+
+function Nota({ texto }: { texto: string }) {
+    return <em className="nota">{texto}</em>;
 }
 
 const Linha = memo(function Linha({ nome }: { nome: string }) {
