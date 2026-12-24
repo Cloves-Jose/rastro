@@ -1,8 +1,7 @@
 import type { SourceLocation, TraceResult } from "@rastro/core";
 import { formatSource, PROP_PARAM, TRACE_PATH } from "@rastro/unplugin/protocol";
-import type { ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { lines, positionOf, render, startDevServer } from "./support/dev-server.js";
+import { lines, positionOf, render, VITE, WEBPACK, type Bundler, type DevServer } from "./support/dev-server.js";
 
 // Cada caso é um elemento da loja: o plugin precisa tê-lo marcado, e o endpoint devolve o rastro dele.
 const CASES: readonly { readonly name: string; readonly file: string; readonly element: string; readonly trail: string }[] = [
@@ -140,47 +139,45 @@ const PROP_CASES: readonly { readonly name: string; readonly file: string; reado
     },
 ];
 
-describe("a loja de exemplo com o dev server do Vite", () => {
-    const origin = devServerOrigin();
+describe.each([VITE, WEBPACK])("a loja de exemplo com o dev server do $name", (bundler) => {
+    const server = devServerOf(bundler);
 
     test.each(CASES)("$name", async ({ file, element, trail }) => {
         const position = positionOf(file, element);
 
-        expect(await servedModule(origin(), file)).toContain(JSON.stringify(formatSource(position)));
-        expect(render(await traceOf(origin(), position))).toBe(trail);
+        expect(await server().codeOf(file)).toContain(JSON.stringify(formatSource(position)));
+        expect(render(await traceOf(server().origin, position))).toBe(trail);
+    });
+
+    test.each(PROP_CASES)("pelo componente pai, $name", async ({ file, component, prop, trail }) => {
+        const usage = usageIn(await server().codeOf(file), file, component);
+
+        expect(render(await traceOf(server().origin, usage, prop))).toBe(trail);
     });
 });
 
-describe("as props da loja, pelo componente pai", () => {
-    const origin = devServerOrigin();
+describe("o runtime do JSX do Rastro no dev server do Vite", () => {
+    const server = devServerOf(VITE);
 
-    test.each(PROP_CASES)("$name", async ({ file, component, prop, trail }) => {
-        const usage = usageIn(await servedModule(origin(), file), file, component);
+    test("o código do app usa o runtime do Rastro, escondido das pilhas no DevTools", async () => {
+        const runtime = await server().codeOf("@id/__x00__rastro:jsx-dev-runtime");
 
-        expect(render(await traceOf(origin(), usage, prop))).toBe(trail);
-    });
-
-    test("o código do app usa o runtime do JSX do Rastro, escondido das pilhas no DevTools", async () => {
-        const runtime = await servedModule(origin(), "@id/__x00__rastro:jsx-dev-runtime");
-
-        expect(await servedModule(origin(), "src/app.tsx")).toContain(`from "/@id/__x00__rastro:jsx-dev-runtime"`);
+        expect(await server().codeOf("src/app.tsx")).toContain(`from "/@id/__x00__rastro:jsx-dev-runtime"`);
         expect(inlineSourceMap(runtime)).toMatchObject({ x_google_ignoreList: [0] });
     });
 });
 
-/** Sobe o dev server da loja antes dos testes do bloco e o fecha depois; devolve a origem dele. */
-function devServerOrigin(): () => string {
-    let server: ViteDevServer | undefined;
-    let origin = "";
+/** Sobe o dev server antes dos testes do bloco e o fecha depois. */
+function devServerOf(bundler: Bundler): () => DevServer {
+    let server: DevServer | undefined;
     beforeAll(async () => {
-        ({ server, origin } = await startDevServer());
+        server = await bundler.start();
     });
     afterAll(() => server?.close());
-    return () => origin;
-}
-
-async function servedModule(origin: string, file: string): Promise<string> {
-    return (await fetch(new URL(file, `${origin}/`))).text();
+    return () => {
+        if (server === undefined) throw new Error(`o dev server do ${bundler.name} não subiu`);
+        return server;
+    };
 }
 
 async function traceOf(origin: string, position: SourceLocation, prop?: string): Promise<TraceResult> {
@@ -192,7 +189,8 @@ async function traceOf(origin: string, position: SourceLocation, prop?: string):
 
 /** Onde o compilador diz ao React que o componente foi criado: os argumentos do `jsxDEV` no módulo servido. */
 function usageIn(code: string, file: string, component: string): SourceLocation {
-    const match = new RegExp(`jsxDEV\\(${component}, [\\s\\S]*?lineNumber: (\\d+),\\s*columnNumber: (\\d+)`).exec(code);
+    // No webpack, um componente importado vem com o nome do módulo na frente (`_card__WEBPACK_IMPORTED_MODULE_1__.Card`).
+    const match = new RegExp(`jsxDEV\\)?\\((?:[\\w$]+\\.)?${component}, [\\s\\S]*?lineNumber: (\\d+),\\s*columnNumber: (\\d+)`).exec(code);
     if (match === null) throw new Error(`${component} não é criado em ${file}`);
     return { file, line: Number(match[1]), column: Number(match[2]) };
 }

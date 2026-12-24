@@ -18,11 +18,11 @@ R$ 1.250,00
       └ {pedido.itens}          src/Checkout.tsx:14
 ```
 
-> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. O próximo passo é o suporte ao webpack. Veja o [roteiro](docs/roteiro.md).
+> **Situação:** em desenvolvimento. O núcleo de análise já funciona para React (JSX/TSX), o plugin do Vite e do webpack serve o rastro a partir do dev server, a extensão do DevTools o mostra na aba Elements, seguindo as props até o componente pai que as passou, e um app de exemplo em React permite experimentar. Os próximos passos estão no [roteiro](docs/roteiro.md).
 
 ## Como funciona
 
-1. Um plugin de build (primeiro o Vite, depois o webpack, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
+1. Um plugin de build (Vite ou webpack, pelo unplugin) marca cada elemento do JSX com a posição no código, só em desenvolvimento.
 2. Uma extensão do DevTools adiciona uma barra **Rastro** na aba Elements. Ao selecionar um elemento, ela pede o rastro ao dev server.
 3. O núcleo segue o valor de forma estática, com o compilador do TypeScript: variáveis, imports, chamadas de função e o que cada função chama. Quando o valor vem de uma prop, a extensão acha o pai na árvore de componentes do React na página, e o rastro continua onde o pai a passou.
 
@@ -42,6 +42,8 @@ O repositório tem uma loja pequena em React em que cada valor na tela tem um ra
 npm install
 npm run dev --workspace examples/react
 ```
+
+Para experimentar com o webpack, rode `npm run dev:webpack --workspace examples/react`.
 
 Abra em `http://localhost:5173`, carregue a extensão do DevTools (abaixo) e selecione o total do pedido na aba Elements. A barra **Rastro** mostra a cadeia de `formatPrice(total)` passando por `useMemo`, `subtotal`, `discountFor` e `shippingFor`.
 
@@ -65,6 +67,21 @@ curl "http://localhost:5173/__rastro/trace?file=src/Preco.tsx&line=4&column=12"
 ```
 
 O JSX precisa usar o runtime automático em desenvolvimento, o padrão do Vite e do `@vitejs/plugin-react`. O endpoint só responde a pedidos de `localhost`, e o build de produção não leva nem o atributo nem o endpoint. Se o `tsconfig` do app não for `tsconfig.app.json` nem `tsconfig.json`, informe com `rastro({ tsconfig: "tsconfig.web.json" })`.
+
+## Usando o plugin do webpack
+
+```js
+// webpack.config.js
+import rastro from "@rastro/unplugin/webpack";
+
+export default {
+  mode: "development",
+  plugins: [rastro()],
+  // babel-loader ou swc-loader, com o runtime automático do JSX em desenvolvimento
+};
+```
+
+Rode com `webpack serve`: o plugin acrescenta o endpoint ao `devServer.setupMiddlewares` e mantém os middlewares que você já tem. Com o Babel 8, ligue `developmentSourceSelf: true` no `@babel/preset-react`; sem isso, o Babel não passa a posição ao React. Se você cria o `webpack-dev-server` pelo Node, passe a ele `compiler.options.devServer`. O Next.js não é suportado: ele não usa o `webpack-dev-server` e roda o Turbopack em desenvolvimento.
 
 ## Carregando a extensão do DevTools
 

@@ -6,6 +6,8 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Added
 
+- `@rastro/unplugin/webpack`: the same plugin for webpack 5. With `webpack serve`, it tags JSX, records where each component was created and serves `/__rastro/trace` from the dev server, next to any middleware the app already sets up. Works with `babel-loader` and `swc-loader` in development; Babel 8 needs `developmentSourceSelf: true` in `@babel/preset-react`.
+- `examples/react`: `npm run dev:webpack` serves the same store with webpack.
 - Props are followed to the parent component that passed them. The Rastro pane reads React's component tree in the page and continues the trail in the parent, then in the grandparent, as long as the value keeps coming from props. Without React 19 in development, the pane shows props as before.
 - `@rastro/unplugin`: in development, the app's `react/jsx-dev-runtime` goes through a small Rastro runtime that records where each component element was created. It is hidden from stack traces in DevTools and is not part of production builds.
 - `@rastro/unplugin`: `GET /__rastro/trace` accepts `prop=` to trace the value that the element at that position passes to a prop.
@@ -25,6 +27,7 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Fixed
 
+- `@rastro/unplugin`: HTML elements whose props the compiler builds with a call, such as Babel's `_objectSpread` for older browsers, are tagged too.
 - `@rastro/unplugin`: on a line with an HTML element before a component, the parent's position points to the right column even when the file on disk is not what the browser runs, such as after a save with a syntax error.
 - `@rastro/extension`: after the page re-renders, the parent of a prop is the one from the current render. Before, an element that React updated in place could show the parent's position from the previous render, such as the old line after an edit.
 - `@rastro/core`: props of components written as `function` expressions, such as `memo(function Row({ item }) {...})` or `forwardRef(function Field(props, ref) {...})`, are traced as props instead of disappearing from the trail.

@@ -10,6 +10,11 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./webpack": {
+      "@rastro/source": "./src/webpack.ts",
+      "types": "./dist/webpack.d.ts",
+      "default": "./dist/webpack.js"
+    },
     "./protocol": {
       "@rastro/source": "./src/protocol.ts",
       "types": "./dist/protocol.d.ts",
@@ -33,15 +38,26 @@
     "unplugin": "^3.8.0"
   },
   "peerDependencies": {
-    "vite": ">=8"
+    "vite": ">=8",
+    "webpack": ">=5"
   },
   "peerDependenciesMeta": {
     "vite": {
       "optional": true
+    },
+    "webpack": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "vite": "^8.4.5"
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@swc/core": "^1.16.32",
+    "swc-loader": "^0.2.7",
+    "vite": "^8.4.5",
+    "webpack": "^5.114.3",
+    "webpack-dev-server": "^6.4.1"
   },
   "license": "MIT"
 }
