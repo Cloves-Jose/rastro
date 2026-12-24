@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { SourceLocation } from "@rastro/core";
 import rastro from "@rastro/unplugin/vite";
-import { act, createElement, type ComponentType } from "react";
+import { act, createElement, type ComponentType, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { createServer, type InlineConfig, type Plugin, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -48,11 +48,9 @@ describe("os componentes acima do elemento selecionado", () => {
     let server: ViteDevServer;
 
     beforeAll(async () => {
-        globalThis.IS_REACT_ACT_ENVIRONMENT = true;
         server = await createServer(ssrConfig());
-        const { Loja } = await server.ssrLoadModule("/src/loja.tsx") as { Loja: ComponentType };
-        const root = createRoot(document.body.appendChild(document.createElement("div")));
-        await act(() => root.render(createElement(Loja)));
+        const { Loja } = await loja(server);
+        await renderAll([createElement(Loja)]);
     });
     afterAll(() => server.close());
 
@@ -72,6 +70,38 @@ describe("os componentes acima do elemento selecionado", () => {
         expect(usagesOf("main")).toEqual([]);
     });
 });
+
+// O React alterna entre duas cópias de cada fiber; a que o elemento do DOM guarda pode ser a do render anterior.
+describe("depois de um novo render", () => {
+    let server: ViteDevServer;
+
+    beforeAll(async () => {
+        server = await createServer(ssrConfig());
+        const { Troca } = await loja(server);
+        await renderAll([createElement(Troca, { segunda: false }), createElement(Troca, { segunda: true })]);
+    });
+    afterAll(() => server.close());
+
+    test("a posição é a do render atual", () => {
+        expect(usagesOf(".selo")).toEqual([usage('<Selo texto="segunda"')]);
+    });
+});
+
+interface Loja {
+    readonly Loja: ComponentType;
+    readonly Troca: ComponentType<{ segunda: boolean }>;
+}
+
+async function loja(server: ViteDevServer): Promise<Loja> {
+    return await server.ssrLoadModule("/src/loja.tsx") as Loja;
+}
+
+/** Renderiza cada elemento na mesma raiz, um commit por vez, como os renders sucessivos de uma página. */
+async function renderAll(elements: readonly ReactElement[]): Promise<void> {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const root = createRoot(document.body.appendChild(document.createElement("div")));
+    for (const element of elements) await act(() => root.render(element));
+}
 
 function usagesOf(selector: string): readonly SourceLocation[] | undefined {
     const selected = document.querySelector(selector);
