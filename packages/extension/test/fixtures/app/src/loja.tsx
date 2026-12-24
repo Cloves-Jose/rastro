@@ -31,3 +31,14 @@ const Linha = memo(function Linha({ nome }: { nome: string }) {
 const Campo = forwardRef<HTMLInputElement, { rotulo: string }>(function Campo({ rotulo }, ref) {
     return <label className="campo">{rotulo}<input ref={ref} /></label>;
 });
+
+// O mesmo componente criado em duas linhas: ao trocar, o React atualiza a fiber em vez de criar outra.
+export function Troca({ segunda }: { segunda: boolean }) {
+    return segunda
+        ? <Selo texto="segunda" />
+        : <Selo texto="primeira" />;
+}
+
+function Selo({ texto }: { texto: string }) {
+    return <i className="selo">{texto}</i>;
+}

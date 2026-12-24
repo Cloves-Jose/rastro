@@ -24,5 +24,6 @@ All notable changes to Rastro are documented here. The format follows [Keep a Ch
 
 ### Fixed
 
+- `@rastro/extension`: after the page re-renders, the parent of a prop is the one from the current render. Before, an element that React updated in place could show the parent's position from the previous render, such as the old line after an edit.
 - `@rastro/core`: props of components written as `function` expressions, such as `memo(function Row({ item }) {...})` or `forwardRef(function Field(props, ref) {...})`, are traced as props instead of disappearing from the trail.
 - `@rastro/core`: `useMemo(function () { return value; })` follows the value it returns, and the `return` of a `function` nested in a `useMemo` callback no longer counts as the memoized value.
